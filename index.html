@@ -112,7 +112,7 @@ footer .note{color:var(--mut)}
 .zn{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:rgba(251,239,234,.9);color:#4a2a22;font-size:28px;cursor:pointer}
 .zp{left:10px}.zf{right:10px}
 [hidden]{display:none!important}
-.wafloat{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:35;display:flex;align-items:center;gap:8px;background:#1f9d55;color:#fff;text-decoration:none;font-weight:800;border-radius:999px;padding:0 18px 0 12px;min-height:56px;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.wafloat{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(72px + env(safe-area-inset-bottom));z-index:35;display:flex;align-items:center;gap:8px;background:#1f9d55;color:#fff;text-decoration:none;font-weight:800;border-radius:999px;padding:0 18px 0 12px;min-height:56px;box-shadow:0 6px 18px rgba(0,0,0,.22)}
 .wafloat:hover{background:#178a49}
 .drawer.open~.wafloat,.zoom:not([hidden])~.wafloat{display:none}
 @media(max-width:600px){.wafloat span{display:none}.wafloat{padding:0;width:58px;justify-content:center}}
