@@ -124,6 +124,7 @@ footer .note{color:var(--mut)}
     <p class="sub" id="sub">Carregando peças…</p>
     <div class="filters" id="filters"></div>
     <div class="grid" id="grid"></div>
+    <p style="text-align:center;margin-top:22px"><button class="cta" id="more" hidden style="border:0;cursor:pointer">Ver mais peças</button></p>
   </div>
 </section>
 
@@ -164,8 +165,9 @@ const COLORS = {vermelho:['Vermelho','#cf3b2c'],off:['Off white','#f2ebdf'],bran
 const VER = {fem:'T-shirt feminina',masc:'Camiseta masculina',inf:'Infantil',un:''};
 const SIZES = {fem:['P','M','G','GG'],masc:['P','M','G','GG'],inf:['2','4','6','8','10','12'],un:['P','M','G','GG']};
 const GENS = [['todos','Todos'],['fem','Feminino'],['masc','Masculino'],['inf','Infantil']];
-const TIPOS = [['todos','Tudo'],['tshirt','T-shirts'],['bordada','Bordadas'],['cropped','Cropped'],['regata','Regatas'],['vestido','Vestidos'],['natal','Natal e Fé']];
-const TIPO_OF = {estampadas:'tshirt',lisas:'tshirt',masculino:'tshirt',bordadas:'bordada',cropped:'cropped',regatas:'regata',vestidos:'vestido',natal:'natal'};
+const TIPOS = [['todos','Tudo'],['tshirt','T-shirts'],['bordada','Bordadas'],['cropped','Cropped'],['regata','Regatas'],['vestido','Vestidos'],['calca','Calças e bermudas'],['fitness','Fitness'],['acessorio','Acessórios'],['natal','Natal e Fé']];
+const TIPO_OF = {estampadas:'tshirt',lisas:'tshirt',masculino:'tshirt',infantil:'tshirt',bordadas:'bordada',cropped:'cropped',regatas:'regata',vestidos:'vestido',natal:'natal',calcas:'calca',acessorios:'acessorio',fitness:'fitness'};
+let lim=48;
 const NATAL = [
  ['A Luz é Jesus','star',['verde','vermelho','off'],{fem:59.99,masc:59.99,inf:39.99},['fe','natal','familia']],
  ['Jesus Nasceu','star',['vermelho','off'],{fem:59.99,masc:59.99,inf:39.99},['fe','natal','familia']],
@@ -243,8 +245,8 @@ fl.addEventListener('click',e=>{const b=e.target.closest('[data-gen],[data-tipo]
   if(b.dataset.gen){gen=b.dataset.gen;fl.querySelectorAll('[data-gen]').forEach(x=>x.setAttribute('aria-pressed',x===b));
     if(gen!=='todos') for(const p of P){ if(p.prices[gen]!==undefined){ (sel[p.id] ||= {ver:gen,vi:0,pi:0}).ver=gen; } }}
   else {tipo=b.dataset.tipo;fl.querySelectorAll('[data-tipo]').forEach(x=>x.setAttribute('aria-pressed',x===b));}
-  render();});
-document.getElementById('q').addEventListener('input',e=>{q=norm(e.target.value);render();});
+  lim=48; render();});
+document.getElementById('q').addEventListener('input',e=>{q=norm(e.target.value);lim=48;render();});
 
 const priceOf = (p,ver) => { const v=p.prices[ver]; return (typeof v==='number' && v>0) ? v : null; };
 function picHTML(p,s){
@@ -270,7 +272,9 @@ function cardHTML(p){
 }
 function render(){
   const list = P.filter(p=>(gen==='todos'||p.g.includes(gen)) && (tipo==='todos'||p.t.includes(tipo)) && (!q || norm(p.n+' '+p.v.map(v=>v.c).join(' ')).includes(q)));
-  grid.innerHTML = list.length ? list.map(cardHTML).join('') : `<p class="empty">Nenhuma peça encontrada.</p>`;
+  grid.innerHTML = list.length ? list.slice(0,lim).map(cardHTML).join('') : `<p class="empty">Nenhuma peça encontrada.</p>`;
+  const mb=document.getElementById('more'); if(mb){ const rest=list.length-lim; mb.hidden=rest<=0; mb.textContent=`Ver mais peças (${rest} restantes)`; }
+  document.getElementById('sub').textContent = `${list.length} ${list.length===1?'modelo':'modelos'}${tipo==='todos'&&gen==='todos'&&!q?' na loja':' encontrados'}.`;
 }
 const byId = id => P.find(p=>p.id===id);
 const imgsOf = (p,vi,ver) => { const im=p.v[vi].img; return Array.isArray(im)?im:(im[ver]||Object.values(im)[0]||[]); };
@@ -319,16 +323,19 @@ document.getElementById('send').addEventListener('click',e=>{if(!cart.length)e.p
 document.getElementById('copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(orderText());e.target.textContent='Pedido copiado ✓';}catch(err){e.target.textContent='Não foi possível copiar';}setTimeout(()=>e.target.textContent='Copiar pedido',1600);});
 
 const SB_URL='https://wnmanbsujoronbfwjulh.supabase.co', SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndubWFuYnN1am9yb25iZndqdWxoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NjMwNzEsImV4cCI6MjExMTUzOTA3MX0.T27a9sp8XsAA5KroKJGI9UMBd3nKzY5sK6-1vOZ61V0';
-const live = fetch(SB_URL+'/rest/v1/produtos?select=id,preco,precos,ativo',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}}).then(r=>r.ok?r.json():null).catch(()=>null);
+const live = (async()=>{ try{ let all=[]; for(let off=0;off<20000;off+=1000){ const r=await fetch(SB_URL+'/rest/v1/produtos?select=id,nome,categoria,descricao,preco,precos,tamanhos,variantes,ativo,ordem&order=ordem.asc',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,Range:`${off}-${off+999}`,'Range-Unit':'items'}}); if(!r.ok) return all.length?all:null; const j=await r.json(); all=all.concat(j); if(j.length<1000) break; } return all; }catch(e){ return null; } })();
 Promise.all([fetch('products.json').then(r=>r.json()), live]).then(([data,rows])=>{
   if(Array.isArray(rows)){ const m=new Map(rows.map(r=>[r.id,r]));
     data=data.filter(p=>{const r=m.get(p.id); return !r || r.ativo!==false;}).map(p=>{const r=m.get(p.id); if(!r) return p;
-      const q={...p}; if(r.precos&&typeof r.precos==='object'){ q.prices=r.precos; } else { q.price=(typeof r.preco==='number')?r.preco:(r.preco!=null?Number(r.preco):null); } return q; }); }
+      const q={...p}; if(r.precos&&typeof r.precos==='object'){ q.prices=r.precos; } else { q.price=(typeof r.preco==='number')?r.preco:(r.preco!=null?Number(r.preco):null); } return q; });
+    const known=new Set(data.map(p=>p.id));
+    const extra=rows.filter(r=>r.ativo!==false&&!known.has(r.id)&&Array.isArray(r.variantes)&&r.variantes.length).map(r=>{const q={id:r.id,n:r.nome,cat:r.categoria,d:r.descricao||'',v:r.variantes}; if(r.precos&&typeof r.precos==='object') q.prices=r.precos; else q.price=r.preco!=null?Number(r.preco):null; if(Array.isArray(r.tamanhos)) q.sizes=r.tamanhos; return q;});
+    data=extra.concat(data); }
 
-  P = data.map(p=>({id:p.id,n:p.n,cat:[p.cat],d:p.d,v:p.v,sz:Array.isArray(p.sizes)?p.sizes:null,prices:(p.prices&&typeof p.prices==='object')?p.prices:{un:p.price},t:p.cat==='natal'?['natal','tshirt']:[TIPO_OF[p.cat]||'tshirt'],g:(p.prices&&typeof p.prices==='object')?Object.keys(p.prices):[p.cat==='masculino'?'masc':'fem']}));
-  document.getElementById('sub').textContent = `${P.length} modelos, muitos em várias cores.`;
+  P = data.map(p=>({id:p.id,n:p.n,cat:[p.cat],d:p.d,v:p.v,sz:Array.isArray(p.sizes)?p.sizes:null,prices:(p.prices&&typeof p.prices==='object')?p.prices:{un:p.price},t:p.cat==='natal'?['natal','tshirt']:[TIPO_OF[p.cat]||'tshirt'].concat(/bordad/i.test(p.n)?['bordada']:[]).concat(/natal|christmas|jesus|papai noel/i.test(p.n)?['natal']:[]),g:(p.prices&&typeof p.prices==='object')?Object.keys(p.prices):[p.cat==='masculino'?'masc':'fem']}));
   try{cart=JSON.parse(localStorage.getItem('bmq-cart2')||'[]').filter(x=>{const p=byId(x.id);return p&&p.v[x.vi]&&(x.ver in p.prices);});}catch(e){cart=[];}
   render(); drawCart();
+  document.getElementById('more').addEventListener('click',()=>{lim+=48;render();});
 }).catch(()=>{document.getElementById('sub').textContent='Não foi possível carregar o catálogo. Atualize a página.';});
 }
 </script>
