@@ -96,6 +96,14 @@ footer .note{color:var(--mut)}
 .ncolors{font-size:13px;color:var(--mut)}
 .item img{width:64px;height:80px;object-fit:cover;border-radius:10px}
 @media(max-width:600px){.frow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.frow .chip{flex:none;min-height:40px;padding:0 14px}.flab{min-width:auto;flex:none}.nav{width:34px;height:34px;font-size:18px}.mosaic{aspect-ratio:1}}
+.card .pic img{cursor:zoom-in}
+.zoom{position:fixed;inset:0;z-index:60;background:rgba(30,15,10,.92);display:flex;align-items:center;justify-content:center;padding:16px}
+.zoom[hidden]{display:none}
+.zoom img{max-width:100%;max-height:86vh;object-fit:contain;border-radius:12px;background:#fff}
+.zoom p{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#fbefea;margin:0;font-weight:600}
+.zx{position:absolute;top:12px;right:12px;width:48px;height:48px;border-radius:50%;border:0;background:#fbefea;color:#4a2a22;font-size:28px;cursor:pointer}
+.zn{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:rgba(251,239,234,.9);color:#4a2a22;font-size:28px;cursor:pointer}
+.zp{left:10px}.zf{right:10px}
 </style>
 </head>
 <body>
@@ -284,6 +292,7 @@ grid.addEventListener('change',e=>{const c=e.target.closest('.card');if(!c)retur
 grid.addEventListener('click',e=>{
   const c=e.target.closest('.card'); if(!c) return; const id=c.dataset.id, p=byId(id), s=sel[id];
   const nav=e.target.closest('[data-nav]'); if(nav){const n=imgsOf(p,s.vi,s.ver).length;s.pi=(s.pi+ +nav.dataset.nav+n)%n;const size=c.querySelector('[data-k=size]').value;refresh(c);document.querySelector(`.card[data-id="${CSS.escape(id)}"] [data-k=size]`).value=size;return;}
+  if(e.target.matches('.pic img')){ openZoom(p,s); return; }
   const add=e.target.closest('.add'); if(add){
     const size=c.querySelector('[data-k=size]').value, key=[id,s.ver,s.vi,size].join('|');
     const it=cart.find(x=>x.key===key); if(it) it.q++; else cart.push({key,id,ver:s.ver,vi:s.vi,size,q:1});
@@ -291,6 +300,15 @@ grid.addEventListener('click',e=>{
   }
 });
 
+let zst=null;
+function openZoom(p,s){ zst={p,s}; showZoom(); document.getElementById('zoom').hidden=false; }
+function showZoom(){ const {p,s}=zst; const imgs=imgsOf(p,s.vi,s.ver); const i=((s.pi%imgs.length)+imgs.length)%imgs.length; document.getElementById('zimg').src=imgs[i]; document.getElementById('zimg').alt=p.n; document.getElementById('zcap').textContent=`${p.n} · ${p.v[s.vi].c}${imgs.length>1?` · ${i+1}/${imgs.length}`:''}`; document.getElementById('zp').hidden=document.getElementById('zf').hidden=imgs.length<2; }
+function stepZoom(d){ zst.s.pi+=d; showZoom(); const c=document.querySelector(`.card[data-id="${CSS.escape(zst.p.id)}"]`); if(c) refresh(c); }
+document.getElementById('zx').addEventListener('click',()=>document.getElementById('zoom').hidden=true);
+document.getElementById('zoom').addEventListener('click',e=>{ if(e.target.id==='zoom') e.currentTarget.hidden=true; });
+document.getElementById('zp').addEventListener('click',()=>stepZoom(-1));
+document.getElementById('zf').addEventListener('click',()=>stepZoom(1));
+document.addEventListener('keydown',e=>{ if(document.getElementById('zoom').hidden) return; if(e.key==='Escape') document.getElementById('zoom').hidden=true; if(e.key==='ArrowLeft') stepZoom(-1); if(e.key==='ArrowRight') stepZoom(1); });
 // sacola
 let cart=[];
 function save(){try{localStorage.setItem('bmq-cart2',JSON.stringify(cart));}catch(e){} drawCart();}
@@ -335,9 +353,13 @@ Promise.all([fetch('products.json').then(r=>r.json()), live]).then(([data,rows])
   P = data.map(p=>({id:p.id,n:p.n,cat:[p.cat],d:p.d,v:p.v,sz:Array.isArray(p.sizes)?p.sizes:null,prices:(p.prices&&typeof p.prices==='object')?p.prices:{un:p.price},t:p.cat==='natal'?['natal','tshirt']:[TIPO_OF[p.cat]||'tshirt'].concat(/bordad/i.test(p.n)?['bordada']:[]).concat(/natal|christmas|jesus|papai noel/i.test(p.n)?['natal']:[]),g:(p.prices&&typeof p.prices==='object')?Object.keys(p.prices):[p.cat==='masculino'?'masc':'fem']}));
   try{cart=JSON.parse(localStorage.getItem('bmq-cart2')||'[]').filter(x=>{const p=byId(x.id);return p&&p.v[x.vi]&&(x.ver in p.prices);});}catch(e){cart=[];}
   render(); drawCart();
+  fetch('data/detalhes.json').then(r=>r.ok?r.json():null).then(det=>{ if(!det) return; let n=0;
+    for(const p of P){ if(!p.id.startsWith('ts-')) continue; const d=det[p.id.slice(3)]; if(Array.isArray(d)&&d.length){ p.v=d; n++; } }
+    if(n){ cart=cart.filter(x=>{const p=byId(x.id);return p&&p.v[x.vi];}); render(); drawCart(); } }).catch(()=>{});
   document.getElementById('more').addEventListener('click',()=>{lim+=48;render();});
 }).catch(()=>{document.getElementById('sub').textContent='Não foi possível carregar o catálogo. Atualize a página.';});
 }
 </script>
+<div id="zoom" class="zoom" hidden role="dialog" aria-label="Foto ampliada"><button class="zx" id="zx" aria-label="Fechar">×</button><button class="zn zp" id="zp" aria-label="Foto anterior">‹</button><img id="zimg" alt=""><button class="zn zf" id="zf" aria-label="Próxima foto">›</button><p id="zcap"></p></div>
 </body>
 </html>

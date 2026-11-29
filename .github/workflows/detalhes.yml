@@ -1,0 +1,32 @@
+name: Detalhes dos produtos (cores e fotos grandes)
+on:
+  workflow_dispatch:
+    inputs:
+      forcar:
+        description: "Refazer todos (1) ou só os novos (0)"
+        default: "0"
+  push:
+    branches: [main]
+    paths: [scripts/atualizar-detalhes.txt]
+permissions:
+  contents: write
+concurrency: detalhes
+jobs:
+  detalhes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/detalhes.py
+        env:
+          FORCAR: ${{ github.event.inputs.forcar || '0' }}
+          SB_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndubWFuYnN1am9yb25iZndqdWxoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NjMwNzEsImV4cCI6MjExMTUzOTA3MX0.T27a9sp8XsAA5KroKJGI9UMBd3nKzY5sK6-1vOZ61V0
+      - name: Salvar
+        run: |
+          git config user.name "bem-me-quero-bot"
+          git config user.email "bot@bemmequero.local"
+          git add data/detalhes.json
+          git diff --cached --quiet || (git commit -m "Detalhes dos produtos atualizados" && git pull --rebase && git push)

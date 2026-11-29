@@ -11,3 +11,14 @@
   for = "/img/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+[[redirects]]
+  from = "/fotos/*"
+  to = "https://www.tshirteria.com/media/uploads/:splat"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/fotos/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"
