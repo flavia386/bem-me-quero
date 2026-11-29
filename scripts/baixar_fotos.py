@@ -10,9 +10,14 @@ BASE = "https://www.tshirteria.com"
 DEST = "img/ts"
 os.makedirs(DEST, exist_ok=True)
 
-req = urllib.request.Request(SB_URL + "/rest/v1/rpc/lista_fotos_fornecedor", data=b"{}",
-    headers={"apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json", "Range": "0-9999"})
-itens = json.load(urllib.request.urlopen(req, timeout=60))
+itens = []
+for off in range(0, 50000, 1000):
+    req = urllib.request.Request(SB_URL + f"/rest/v1/rpc/lista_fotos_fornecedor?offset={off}&limit=1000", data=b"{}",
+        headers={"apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json"})
+    lote = json.load(urllib.request.urlopen(req, timeout=60))
+    itens += lote
+    if len(lote) < 1000:
+        break
 print("produtos ativos:", len(itens))
 
 def baixar(it):
