@@ -166,6 +166,7 @@ footer .note{color:var(--mut)}
   </div>
 </div>
 
+<div id="zoom" class="zoom" hidden role="dialog" aria-label="Foto ampliada"><button class="zx" id="zx" aria-label="Fechar">×</button><button class="zn zp" id="zp" aria-label="Foto anterior">‹</button><img id="zimg" alt=""><button class="zn zf" id="zf" aria-label="Próxima foto">›</button><p id="zcap"></p></div>
 <script>
 {
 const WHATSAPP = '5547996931378';
@@ -360,6 +361,5 @@ Promise.all([fetch('products.json').then(r=>r.json()), live]).then(([data,rows])
 }).catch(()=>{document.getElementById('sub').textContent='Não foi possível carregar o catálogo. Atualize a página.';});
 }
 </script>
-<div id="zoom" class="zoom" hidden role="dialog" aria-label="Foto ampliada"><button class="zx" id="zx" aria-label="Fechar">×</button><button class="zn zp" id="zp" aria-label="Foto anterior">‹</button><img id="zimg" alt=""><button class="zn zf" id="zf" aria-label="Próxima foto">›</button><p id="zcap"></p></div>
 </body>
 </html>
