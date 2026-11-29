@@ -65,6 +65,7 @@ label{display:grid;gap:4px;font-weight:700;font-size:14px}
 .hint{font-size:13px;color:var(--mut);font-weight:400}
 a.wa{color:var(--ok);font-weight:800}
 @media(max-width:600px){.two{grid-template-columns:1fr}.row{grid-template-columns:1fr}.row .amt{text-align:left}}
+main[hidden],nav[hidden],[hidden]{display:none!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <meta name="robots" content="noindex">
@@ -72,9 +73,9 @@ a.wa{color:var(--ok);font-weight:800}
 <body>
 <header>
   <div class="logo"><img src="../lotus-brown.png" alt="">Bem me Quero · Painel</div>
-  <span class="lock">Privado: só você vê</span><button class="btn sm ghost" id="trocarSenha" type="button">Trocar senha</button><button class="btn sm ghost" id="sair" type="button" hidden>Sair</button>
+  <span class="lock">Privado: só você vê</span><button class="btn sm ghost" id="trocarSenha" type="button" hidden>Trocar senha</button><button class="btn sm ghost" id="sair" type="button" hidden>Sair</button>
 </header>
-<nav id="nav">
+<nav id="nav" hidden>
   <a href="#resumo">Resumo</a><a href="#pedidos">Pedidos</a><a href="#clientes">Clientes</a><a href="#precos">Preços</a>
 </nav>
 <section id="login" hidden style="max-width:420px;margin:40px auto;padding:0 16px">
@@ -86,7 +87,7 @@ a.wa{color:var(--ok);font-weight:800}
     <button class="btn">Entrar</button>
   </form>
 </section>
-<main>
+<main hidden>
   <p class="msg" id="status" hidden></p>
   <section id="v-resumo"></section>
   <section id="v-pedidos" hidden></section>
@@ -294,7 +295,7 @@ async function startData(){
   db=SBDB; say('Carregando seus dados…');
   const {data:ok}=await sb.rpc('is_admin');
   if(!ok){ say('Este e-mail não tem acesso ao painel.'); await sb.auth.signOut(); showLogin(); return; }
-  document.getElementById('login').hidden=true; document.getElementById('sair').hidden=false;
+  document.getElementById('login').hidden=true; document.getElementById('sair').hidden=false; document.getElementById('trocarSenha').hidden=false; document.querySelector('main').hidden=false; document.getElementById('nav').hidden=false;
   let got=0; const done=()=>{ if(++got>=4) say(''); };
   const sub=(col,cb)=>db.collection(col).onSnapshot(s=>{cb(s.docs.map(d=>({id:d.id,...d.data()})));done();render();});
   sub('clientes',r=>clientes=r);
@@ -302,7 +303,7 @@ async function startData(){
   sub('precos',r=>{precos={};r.forEach(x=>precos[x.id]=x.price);});
   sub('contas',r=>contas=r);
 }
-function showLogin(){ document.getElementById('login').hidden=false; document.getElementById('sair').hidden=true; say(''); }
+function showLogin(){ document.getElementById('login').hidden=false; document.getElementById('sair').hidden=true; document.getElementById('trocarSenha').hidden=true; document.querySelector('main').hidden=true; document.getElementById('nav').hidden=true; say(''); }
 document.getElementById('loginForm').addEventListener('submit',async e=>{
   e.preventDefault(); const f=e.target, btn=f.querySelector('button'); btn.disabled=true; f.querySelector('.err').textContent='';
   const {error}=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.senha.value});
