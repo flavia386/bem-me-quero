@@ -9,6 +9,7 @@ SB_URL = "https://wnmanbsujoronbfwjulh.supabase.co"
 SB_KEY = os.environ["SB_KEY"]
 BASE = "https://www.tshirteria.com"
 OUT = "data/detalhes.json"
+os.makedirs("data", exist_ok=True)
 MAX_FOTOS = 4
 
 def get(url, tries=3):
