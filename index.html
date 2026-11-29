@@ -345,7 +345,7 @@ const SB_URL='https://wnmanbsujoronbfwjulh.supabase.co', SB_KEY='eyJhbGciOiJIUzI
 const live = (async()=>{ try{ let all=[]; for(let off=0;off<20000;off+=1000){ const r=await fetch(SB_URL+'/rest/v1/produtos?select=id,nome,categoria,descricao,preco,precos,tamanhos,variantes,ativo,ordem&order=ordem.asc',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,Range:`${off}-${off+999}`,'Range-Unit':'items'}}); if(!r.ok) return all.length?all:null; const j=await r.json(); all=all.concat(j); if(j.length<1000) break; } return all; }catch(e){ return null; } })();
 Promise.all([fetch('products.json').then(r=>r.json()), live]).then(([data,rows])=>{
   if(Array.isArray(rows)){ const m=new Map(rows.map(r=>[r.id,r]));
-    data=data.filter(p=>{const r=m.get(p.id); return !r || r.ativo!==false;}).map(p=>{const r=m.get(p.id); if(!r) return p;
+    data=data.filter(p=>{const r=m.get(p.id); return !!r && r.ativo!==false;}).map(p=>{const r=m.get(p.id); if(!r) return p;
       const q={...p}; if(r.precos&&typeof r.precos==='object'){ q.prices=r.precos; } else { q.price=(typeof r.preco==='number')?r.preco:(r.preco!=null?Number(r.preco):null); } return q; });
     const known=new Set(data.map(p=>p.id));
     const extra=rows.filter(r=>r.ativo!==false&&!known.has(r.id)&&Array.isArray(r.variantes)&&r.variantes.length).map(r=>{const q={id:r.id,n:r.nome,cat:r.categoria,d:r.descricao||'',v:r.variantes}; if(r.precos&&typeof r.precos==='object') q.prices=r.precos; else q.price=r.preco!=null?Number(r.preco):null; if(Array.isArray(r.tamanhos)) q.sizes=r.tamanhos; return q;});
