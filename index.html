@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bem me Quero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,600;1,700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: delicada, acolhedora, boutique de bairro
+   IDEA: o cartão da loja, rosado com a flor de lótus em traço marrom
+   PICTURE: arara marrom com três camisetas da família e a lótus da marca
+   COLOUR and TYPE: rosa-pó da logo, marrom chocolate, rosé de acento; Playfair Display itálico + Nunito
+   LAYOUT: cabeçalho rosado, vitrine em grade, faixa marrom de como comprar, sacola lateral */
+:root{color-scheme:light;--bg:#fdf6f3;--ink:#4a2a22;--soft:#f6e6e0;--line:#ead2c9;--red:#5a3226;--red2:#5a3226;--green:#4a2a22;--yel:#d9a08f;--mut:#8a6458;--blush:#f6e5df}
+
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #c98b7d;outline-offset:2px}
+header.top{position:sticky;top:0;z-index:20;background:var(--blush);color:var(--ink);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:flex;align-items:center;gap:12px;justify-content:space-between}
+.logo{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:700;font-size:28px;line-height:1;display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none}.logo img{height:40px;width:auto}
+.bagbtn{background:var(--red);color:#fff;border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:800;display:flex;gap:8px;align-items:center}
+.count{background:var(--blush);color:var(--ink);border-radius:999px;min-width:24px;height:24px;display:inline-grid;place-items:center;font-size:13px;padding:0 6px}
+.hero{background:var(--blush);color:var(--ink);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(16px,4vw,56px);align-items:center;padding-top:clamp(20px,3vw,40px)}
+.hero h1{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:700;font-size:clamp(38px,6vw,60px);line-height:1.02;margin:0 0 12px;text-wrap:balance}
+.hero p{font-size:17px;max-width:36ch;margin:0 0 22px;color:var(--mut)}.hero .mark{width:110px;height:auto;display:block;margin-bottom:10px}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;background:var(--red);color:#fff;font-weight:800;text-decoration:none}
+.hero svg{width:100%;height:auto;display:block}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:22px}
+.frow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%}.flab{font-weight:800;font-size:14px;color:var(--mut);min-width:78px}
+.chip{border:2px solid var(--line);background:var(--bg);border-radius:999px;min-height:44px;padding:0 16px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.search{flex:1 1 220px;min-height:44px;border:2px solid var(--line);border-radius:999px;padding:0 18px;background:var(--bg);font-size:16px}
+h2{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:700;font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mut);margin:0 0 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.card{background:var(--soft);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.card .pic{background:var(--bg);border-radius:16px;aspect-ratio:1;display:grid;place-items:center}
+.card .pic svg{width:86%;height:auto}
+.card h3{font-size:18px;line-height:1.2;margin:0}
+.tags{display:flex;gap:6px;flex-wrap:wrap}.tag{font-size:13px;color:var(--mut)}
+.price{font-weight:800;font-size:20px;color:var(--red2);white-space:nowrap}
+.price small{display:block;white-space:nowrap;font-weight:600;font-size:13px;color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+select{min-height:44px;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:0 10px;font-size:16px;flex:1 1 100px}
+.sw{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);padding:0;position:relative}
+.sw::after{content:"";position:absolute;inset:-6px}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--red)}
+.add{min-height:46px;border:0;border-radius:999px;background:var(--red);color:#fff;font-weight:800;margin-top:auto}
+.add.ok{background:#b9776a}
+.empty{padding:40px;text-align:center;color:var(--mut)}
+.how{background:var(--red);color:#fbefea}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;margin-top:20px}
+.steps div{border-top:2px solid rgba(251,239,234,.35);padding-top:14px}
+.steps b{display:block;font-size:19px;margin-bottom:4px}
+footer{background:var(--blush);color:var(--ink);text-align:center}footer img{width:120px;height:auto}
+footer .logo{justify-content:center;font-size:40px}
+.note{font-size:13px;color:var(--mut);margin-top:14px}
+footer .note{color:var(--mut)}
+.drawer{position:fixed;inset:0;z-index:40;display:none}
+.drawer.open{display:block}
+.shade{position:absolute;inset:0;background:rgba(20,8,6,.5)}
+.panel{position:absolute;right:0;top:0;bottom:0;width:min(420px,100%);background:var(--bg);display:flex;flex-direction:column;padding:18px}
+.panel header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.panel h2{font-size:28px}
+.x{min-width:44px;min-height:44px;border:0;background:var(--soft);border-radius:50%;font-size:22px}
+.items{flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:4px 0}
+.item{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--soft);border-radius:14px;padding:8px}
+.item svg{width:64px;height:64px}
+.item small{color:var(--mut);display:block}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:var(--bg)}
+.total{display:flex;justify-content:space-between;font-weight:800;font-size:20px;padding:12px 0;border-top:2px solid var(--line)}
+.send{display:flex;justify-content:center;align-items:center;min-height:52px;border-radius:999px;background:#1f9d55;color:#fff;font-weight:800;text-decoration:none}
+.copy{min-height:44px;border:2px solid var(--line);background:var(--bg);border-radius:999px;margin-top:8px;font-weight:600}
+@media(max-width:600px){.hero{grid-template-columns:1fr}.hero svg{max-width:420px;margin:0 auto}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:10px;border-radius:16px}.card h3{font-size:15px}.price{font-size:17px}.logo{font-size:26px}}
+@media(prefers-reduced-motion:no-preference){.swing{transform-origin:top center;animation:sw 4s ease-in-out infinite}.swing.b{animation-delay:-1.3s}.swing.c{animation-delay:-2.6s}@keyframes sw{50%{transform:rotate(2deg)}}}
+
+.mosaic{display:grid;grid-template-columns:1.2fr 1fr;grid-template-rows:1fr 1fr;gap:12px;aspect-ratio:5/4}
+.mosaic img{width:100%;height:100%;object-fit:cover;border-radius:20px;display:block;background:var(--soft)}
+.mosaic img:first-child{grid-row:span 2}
+.card .pic{position:relative;aspect-ratio:3/4;overflow:hidden;padding:0}
+.card .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.card .pic.ill{aspect-ratio:1}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:rgba(253,246,243,.88);color:var(--ink);font-size:22px;line-height:1;display:grid;place-items:center}
+.nav.p{left:6px}.nav.n{right:6px}
+.dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:5px}
+.dots i{width:7px;height:7px;border-radius:50%;background:rgba(253,246,243,.6)}.dots i.on{background:#fff}
+.card select{flex:none;width:100%}.card .row select{flex:1 1 100px}
+.desc{font-size:14px;color:var(--mut);margin:0}
+.consult{font-weight:700;font-size:15px;color:var(--mut)}
+.ncolors{font-size:13px;color:var(--mut)}
+.item img{width:64px;height:80px;object-fit:cover;border-radius:10px}
+@media(max-width:600px){.frow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.frow .chip{flex:none;min-height:40px;padding:0 14px}.flab{min-width:auto;flex:none}.nav{width:34px;height:34px;font-size:18px}.mosaic{aspect-ratio:1}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#vitrine"><img src="lotus-brown.png" alt="">Bem me Quero</a>
+  <button class="bagbtn" id="openBag" aria-label="Abrir sacola">Sacola <span class="count" id="count">0</span></button>
+</header>
+
+<section class="band hero">
+  <div>
+    <img class="mark" src="lotus-brown.png" alt="">
+    <h1>Peças que a gente escolhe com carinho para você</h1>
+    <p>T-shirts estampadas, croppeds, bordadas, básicas caneladas, regatas e vestidos. Escolha a cor e o tamanho, monte sua sacola e finalize pelo WhatsApp.</p>
+    <a class="cta" href="#vitrine">Ver a coleção</a>
+  </div>
+  <div class="mosaic">
+    <img src="img/c17_p3.jpg" alt="T-shirt estampada Classy">
+    <img src="img/c10_p19.jpg" alt="Vestido Decotado Embutido verde">
+    <img src="img/c17_p56.jpg" alt="T-shirt Bowtiful rosa">
+  </div>
+</section>
+
+<section class="band" id="vitrine">
+  <div class="wrap">
+    <h2>Nossa coleção</h2>
+    <p class="sub" id="sub">Carregando peças…</p>
+    <div class="filters" id="filters"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section class="band how">
+  <div class="wrap">
+    <h2>Como comprar</h2>
+    <div class="steps">
+      <div><b>Escolha</b>Selecione a peça, a cor e o tamanho.</div>
+      <div><b>Monte a sacola</b>Junte tudo o que gostou e confira.</div>
+      <div><b>Envie pelo WhatsApp</b>Seu pedido vai prontinho na mensagem. A gente confirma estoque, valores, entrega e pagamento.</div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <img src="lotus-brown.png" alt=""><div class="logo" style="justify-content:center">Bem me Quero</div>
+  <p>Moda com carinho para você e quem você ama.</p>
+  <p><a class="cta" href="https://wa.me/5547996931378" target="_blank" rel="noopener">WhatsApp (47) 99693-1378</a></p>
+  <p class="note">Preços e estoque confirmados no atendimento. Peças marcadas "sob consulta" têm o valor informado pelo WhatsApp.</p>
+</footer>
+
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="shade" id="shade"></div>
+  <div class="panel" role="dialog" aria-label="Sacola">
+    <header><h2>Sua sacola</h2><button class="x" id="closeBag" aria-label="Fechar">×</button></header>
+    <div class="items" id="items"></div>
+    <div class="total"><span>Total</span><span id="total">R$ 0,00</span></div>
+    <p class="note" id="consultNote" hidden>Alguns itens têm preço sob consulta. A gente informa o valor final pelo WhatsApp.</p>
+    <a class="send" id="send" href="#" target="_blank" rel="noopener">Enviar pedido pelo WhatsApp</a>
+    <button class="copy" id="copy">Copiar pedido</button>
+  </div>
+</div>
+
+<script>
+{
+const WHATSAPP = '5547996931378';
+const COLORS = {vermelho:['Vermelho','#cf3b2c'],off:['Off white','#f2ebdf'],branco:['Branco','#ffffff'],verde:['Verde esmeralda','#1f7a5a']};
+const VER = {fem:'T-shirt feminina',masc:'Camiseta masculina',inf:'Infantil',un:''};
+const SIZES = {fem:['P','M','G','GG'],masc:['P','M','G','GG'],inf:['2','4','6','8','10','12'],un:['P','M','G','GG']};
+const GENS = [['todos','Todos'],['fem','Feminino'],['masc','Masculino'],['inf','Infantil']];
+const TIPOS = [['todos','Tudo'],['tshirt','T-shirts'],['bordada','Bordadas'],['cropped','Cropped'],['regata','Regatas'],['vestido','Vestidos'],['natal','Natal e Fé']];
+const TIPO_OF = {estampadas:'tshirt',lisas:'tshirt',masculino:'tshirt',bordadas:'bordada',cropped:'cropped',regatas:'regata',vestidos:'vestido',natal:'natal'};
+const NATAL = [
+ ['A Luz é Jesus','star',['verde','vermelho','off'],{fem:59.99,masc:59.99,inf:39.99},['fe','natal','familia']],
+ ['Jesus Nasceu','star',['vermelho','off'],{fem:59.99,masc:59.99,inf:39.99},['fe','natal','familia']],
+ ['Biscoito de Natal','cookie',['vermelho'],{fem:59.99,masc:59.99,inf:39.99},['natal','familia']],
+ ['Papai, Mamãe e Baby','letter',['vermelho'],{fem:59.99,masc:59.99,inf:39.99},['familia','natal']],
+ ['Família Coração','heart',['vermelho'],{fem:59.99,masc:59.99,inf:39.99},['familia']],
+ ['Fé, Amor e União','heart',['vermelho'],{fem:59.99,masc:59.99,inf:39.99},['fe','familia']],
+ ['Paz, Amor e Gratidão','heart',['branco'],{fem:59.99,masc:59.99,inf:39.99},['fe','familia']],
+ ['Fé que Nos Une','flower',['off'],{masc:59.99,inf:39.99},['fe','familia']],
+ ['Árvore Saúde, Alegria e Bondade','tree',['branco'],{fem:59.99,masc:59.99,inf:39.99},['fe','familia']],
+ ['Pelo Dia','sun',['branco'],{fem:59.99,masc:59.99,inf:39.99},['familia']],
+ ['Merry Christmas','text',['off'],{fem:59.99,inf:39.99},['natal']],
+ ['Três Laços','bow',['vermelho','off'],{fem:59.99},['lacos','natal']],
+ ['Jesus Árvores e Estrelas','tree',['vermelho'],{fem:59.99},['fe','natal']],
+ ['Jesus é a Razão','star',['vermelho'],{fem:59.99},['fe','natal']],
+ ['Árvore Jesus','tree',['branco'],{fem:59.99},['fe','natal']],
+ ['Três Corações Gratidão','heart',['branco'],{fem:59.99},['fe']],
+ ['Cachorrinho The Cutest Christmas','paw',['vermelho'],{fem:59.99},['natal']],
+ ['Cachorrinhos Cherished','paw',['vermelho'],{fem:59.99},['natal']],
+ ['Ursinha Jingle Bell','bell',['branco'],{fem:59.99},['natal']],
+ ['Itens de Natal','ornament',['off'],{fem:59.99},['natal']],
+ ['Laços','bow',['off','vermelho'],{fem:59.99},['lacos']],
+ ['Lacinhos de Strass','bow',['branco'],{fem:59.99},['lacos']],
+ ['Mini Lacinhos Pretos','bows',['branco'],{fem:59.99},['lacos']],
+ ['Corações Vermelhos','hearts',['off'],{fem:59.99},['lacos']],
+ ['Strass Total','sparkle',['off','vermelho'],{fem:59.99},['lacos']],
+ ['Strass Prata','sparkle',['branco'],{fem:59.99},['lacos']],
+ ['Strass Vermelho','sparkle',['vermelho'],{fem:59.99},['lacos']],
+ ['Gola Alta Laço','bow',['off'],{fem:59.99},['lacos']],
+ ['Gola Alta Fé Florzinha','flower',['off'],{fem:59.99},['fe','lacos']]
+];
+
+const esc = s => String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const brl = n => n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+function motif(m,col,ver){
+  const dark = col==='vermelho'||col==='verde';
+  const a = dark?'#ffffff':'#cf3b2c', g = dark?'#f6c445':'#1d5c44', y='#f6c445';
+  const heart = (x,y2,s,f)=>`<path transform="translate(${x} ${y2}) scale(${s})" d="M0 6C-6-4-18 0-14 10 -11 17 0 22 0 22 0 22 11 17 14 10 18 0 6-4 0 6Z" fill="${f}"/>`;
+  const bow = (x,y2,s,f)=>`<g transform="translate(${x} ${y2}) scale(${s})" fill="${f}"><path d="M0 0-16-10Q-20 0-16 10Z"/><path d="M0 0 16-10Q20 0 16 10Z"/><path d="M-2 2-8 18-3 17ZM2 2 8 18 3 17Z"/><circle r="4"/></g>`;
+  const sp = (x,y2,s,f)=>`<path transform="translate(${x} ${y2}) scale(${s})" d="M0-10 2-2 10 0 2 2 0 10-2 2-10 0-2-2Z" fill="${f}"/>`;
+  switch(m){
+    case 'star': return `<path d="M100 80l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="${y}"/><text x="100" y="146" text-anchor="middle" font-size="11" font-weight="800" fill="${a}">LUZ</text>`;
+    case 'heart': return heart(100,92,1.6,a);
+    case 'hearts': return [70,100,130].flatMap(x=>[85,120,155].map(y2=>heart(x,y2-6,.6,a))).join('');
+    case 'tree': return `<path d="M100 78 124 112H112L130 140H70L88 112H76Z" fill="${g}"/><rect x="95" y="140" width="10" height="10" fill="#8a5a2b"/>${sp(100,76,.8,y)}`;
+    case 'bow': return bow(100,108,1.4,a);
+    case 'bows': return [72,100,128].flatMap(x=>[90,122,152].map(y2=>bow(x,y2,.45,'#222'))).join('');
+    case 'sparkle': {const f=col==='vermelho'?'#ffffff':'#b8bcc6';return [[100,105,1.5],[78,90,.8],[124,128,.9],[80,136,.6],[122,86,.6]].map(q=>sp(q[0],q[1],q[2],f)).join('');}
+    case 'cookie': return `<g fill="#b4703a"><circle cx="100" cy="88" r="11"/><path d="M88 100h24l14 10-4 6-10-6v12l10 22-8 3-14-20-14 20-8-3 10-22v-12l-10 6-4-6z"/></g><path d="M94 112h12M94 120h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;
+    case 'letter': {const L={fem:'M',masc:'P',inf:'B'}[ver]||'P';return `<text x="100" y="140" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-style="italic" font-weight="700" font-size="64" fill="${a}">${L}</text>${heart(124,88,.5,y)}`;}
+    case 'sun': return `<circle cx="100" cy="112" r="16" fill="${y}"/><g stroke="${y}" stroke-width="4" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(r=>`<line x1="100" y1="86" x2="100" y2="78" transform="rotate(${r} 100 112)"/>`).join('')}</g>`;
+    case 'text': return `<text x="100" y="112" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-style="italic" font-weight="700" font-size="30" fill="${a}">Merry</text><text x="100" y="140" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-style="italic" font-weight="700" font-size="30" fill="${g}">Christmas</text>`;
+    case 'paw': return `<g fill="${a}"><ellipse cx="100" cy="124" rx="16" ry="13"/><circle cx="82" cy="104" r="6"/><circle cx="94" cy="96" r="6"/><circle cx="106" cy="96" r="6"/><circle cx="118" cy="104" r="6"/></g>${bow(100,84,.5,y)}`;
+    case 'bell': return `<path d="M100 84c-14 0-20 12-20 26v12l-6 8h52l-6-8v-12c0-14-6-26-20-26z" fill="${y}"/><circle cx="100" cy="134" r="5" fill="${y}"/>${bow(100,82,.5,a)}`;
+    case 'ornament': return `<circle cx="84" cy="116" r="14" fill="${a}"/><circle cx="116" cy="112" r="12" fill="${g}"/><rect x="80" y="98" width="8" height="5" fill="#999"/><rect x="112" y="96" width="8" height="5" fill="#999"/>${sp(100,142,.8,y)}`;
+    case 'flower': return `<g fill="${dark?'#fff':'#ffffff'}" stroke="${dark?'none':'#e2d6c4'}">${[0,45,90,135,180,225,270,315].map(r=>`<ellipse cx="100" cy="96" rx="6" ry="13" transform="rotate(${r} 100 110)"/>`).join('')}</g><circle cx="100" cy="110" r="7" fill="${y}"/>`;
+  }
+  return '';
+}
+function shirt(m,col,ver){
+  const f = COLORS[col][1];
+  return `<svg viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="186" rx="62" ry="6" fill="rgba(0,0,0,.08)"/><path d="M62 28 82 20Q100 34 118 20L138 28 174 58 154 84 140 74V178H60V74L46 84 26 58Z" fill="${f}" stroke="rgba(0,0,0,.14)" stroke-width="2" stroke-linejoin="round"/><path d="M82 20Q100 34 118 20" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="3"/><path d="M120 74V178H140V74Z" fill="rgba(0,0,0,.05)"/>${motif(m,col,ver)}</svg>`;
+}
+
+// catálogo unificado: {id,n,cat[],d,v:[{c,img[]}], prices:{ver:price|null}, ill:{m,cols}}
+let P = [];
+const natal = NATAL.map(p=>({id:'natal-'+p[0].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-'),n:p[0],cat:['natal'],d:'Estampa de Natal e fé, com versões para a família.',ill:{m:p[1]},v:p[2].map(c=>({c:COLORS[c][0],key:c})),prices:p[3]}));
+
+let gen='todos', tipo='todos', q='';
+const sel = {};
+const fl = document.getElementById('filters'), grid = document.getElementById('grid');
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+fl.innerHTML = `<div class="frow" role="group" aria-label="Para quem"><span class="flab">Para quem</span>${GENS.map(([k,l])=>`<button class="chip" data-gen="${k}" aria-pressed="${k===gen}">${l}</button>`).join('')}</div><div class="frow" role="group" aria-label="Tipo de peça"><span class="flab">Peça</span>${TIPOS.map(([k,l])=>`<button class="chip" data-tipo="${k}" aria-pressed="${k===tipo}">${l}</button>`).join('')}</div><input class="search" id="q" type="search" placeholder="Buscar peça ou cor" aria-label="Buscar peça ou cor">`;
+fl.addEventListener('click',e=>{const b=e.target.closest('[data-gen],[data-tipo]');if(!b)return;
+  if(b.dataset.gen){gen=b.dataset.gen;fl.querySelectorAll('[data-gen]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    if(gen!=='todos') for(const p of P){ if(p.prices[gen]!==undefined){ (sel[p.id] ||= {ver:gen,vi:0,pi:0}).ver=gen; } }}
+  else {tipo=b.dataset.tipo;fl.querySelectorAll('[data-tipo]').forEach(x=>x.setAttribute('aria-pressed',x===b));}
+  render();});
+document.getElementById('q').addEventListener('input',e=>{q=norm(e.target.value);render();});
+
+const priceOf = (p,ver) => { const v=p.prices[ver]; return (typeof v==='number' && v>0) ? v : null; };
+function picHTML(p,s){
+  if(p.ill) return `<div class="pic ill">${shirt(p.ill.m,p.v[s.vi].key,s.ver)}</div>`;
+  const imgs=imgsOf(p,s.vi,s.ver), i=s.pi%imgs.length;
+  return `<div class="pic"><img src="${esc(imgs[i])}" alt="${esc(p.n+' '+p.v[s.vi].c)}" loading="lazy">${imgs.length>1?`<button class="nav p" data-nav="-1" aria-label="Foto anterior">‹</button><button class="nav n" data-nav="1" aria-label="Próxima foto">›</button><div class="dots">${imgs.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>`:''}</div>`;
+}
+function cardHTML(p){
+  const vers = Object.keys(p.prices);
+  const s = sel[p.id] || (sel[p.id] = {ver:vers[0], vi:0, pi:0});
+  const pr = priceOf(p,s.ver);
+  const prices = vers.map(v=>priceOf(p,v)).filter(Boolean);
+  return `<article class="card" data-id="${esc(p.id)}">
+   ${picHTML(p,s)}
+   <h3>${esc(p.n)}</h3>
+   <p class="desc">${esc(p.d)}</p>
+   ${pr?`<div class="price">${brl(pr)}${vers.length>1&&prices.length>1?` <small>a partir de ${brl(Math.min(...prices))}</small>`:''}</div>`:`<div class="consult">Preço sob consulta</div>`}
+   ${vers.length>1?`<select data-k="ver" aria-label="Versão">${vers.map(v=>`<option value="${v}" ${v===s.ver?'selected':''}>${VER[v]}</option>`).join('')}</select>`:''}
+   ${p.v.length>1?`<select data-k="vi" aria-label="Cor">${p.v.map((v,k)=>`<option value="${k}" ${k===s.vi?'selected':''}>${esc(v.c)}</option>`).join('')}</select><span class="ncolors">${p.v.length} cores</span>`:`<span class="tag">${esc(p.v[0].c)}</span>`}
+   <select data-k="size" aria-label="Tamanho">${(p.sz||SIZES[s.ver]).map(z=>`<option>${z}</option>`).join('')}</select>
+   <button class="add">Adicionar à sacola</button>
+  </article>`;
+}
+function render(){
+  const list = P.filter(p=>(gen==='todos'||p.g.includes(gen)) && (tipo==='todos'||p.t.includes(tipo)) && (!q || norm(p.n+' '+p.v.map(v=>v.c).join(' ')).includes(q)));
+  grid.innerHTML = list.length ? list.map(cardHTML).join('') : `<p class="empty">Nenhuma peça encontrada.</p>`;
+}
+const byId = id => P.find(p=>p.id===id);
+const imgsOf = (p,vi,ver) => { const im=p.v[vi].img; return Array.isArray(im)?im:(im[ver]||Object.values(im)[0]||[]); };
+function refresh(card){const t=document.createElement('div');t.innerHTML=cardHTML(byId(card.dataset.id));card.replaceWith(t.firstElementChild);}
+grid.addEventListener('change',e=>{const c=e.target.closest('.card');if(!c)return;const s=sel[c.dataset.id];
+  if(e.target.dataset.k==='ver'){s.ver=e.target.value;s.pi=0;refresh(c);} if(e.target.dataset.k==='vi'){s.vi=+e.target.value;s.pi=0;refresh(c);}});
+grid.addEventListener('click',e=>{
+  const c=e.target.closest('.card'); if(!c) return; const id=c.dataset.id, p=byId(id), s=sel[id];
+  const nav=e.target.closest('[data-nav]'); if(nav){const n=imgsOf(p,s.vi,s.ver).length;s.pi=(s.pi+ +nav.dataset.nav+n)%n;const size=c.querySelector('[data-k=size]').value;refresh(c);document.querySelector(`.card[data-id="${CSS.escape(id)}"] [data-k=size]`).value=size;return;}
+  const add=e.target.closest('.add'); if(add){
+    const size=c.querySelector('[data-k=size]').value, key=[id,s.ver,s.vi,size].join('|');
+    const it=cart.find(x=>x.key===key); if(it) it.q++; else cart.push({key,id,ver:s.ver,vi:s.vi,size,q:1});
+    save(); add.textContent='Adicionado ✓'; add.classList.add('ok'); setTimeout(()=>{add.textContent='Adicionar à sacola';add.classList.remove('ok');},1400);
+  }
+});
+
+// sacola
+let cart=[];
+function save(){try{localStorage.setItem('bmq-cart2',JSON.stringify(cart));}catch(e){} drawCart();}
+const itemName = x => { const p=byId(x.id); return `${p.n}${VER[x.ver]?' — '+VER[x.ver]:''}, ${p.v[x.vi].c}, tam. ${x.size}`; };
+function totals(){let t=0,c=false;for(const x of cart){const pr=priceOf(byId(x.id),x.ver);if(pr)t+=pr*x.q;else c=true;}return{t,c};}
+function orderText(){
+  const lines = cart.map(x=>{const pr=priceOf(byId(x.id),x.ver);return `• ${x.q}x ${itemName(x)} (${pr?brl(pr*x.q):'preço a consultar'})`;});
+  const {t,c}=totals();
+  return `Olá, Bem me Quero! Quero fazer este pedido:\n${lines.join('\n')}\nTotal: ${brl(t)}${c?' + itens a consultar':''}`;
+}
+function thumb(x){const p=byId(x.id);return p.ill?shirt(p.ill.m,p.v[x.vi].key,x.ver):`<img src="${esc(imgsOf(p,x.vi,x.ver)[0])}" alt="">`;}
+function drawCart(){
+  if(!P.length) return;
+  document.getElementById('count').textContent = cart.reduce((s,x)=>s+x.q,0);
+  document.getElementById('items').innerHTML = cart.length ? cart.map((x,i)=>{const p=byId(x.id),pr=priceOf(p,x.ver);return `<div class="item">${thumb(x)}<div><b>${esc(p.n)}</b><small>${esc([VER[x.ver],p.v[x.vi].c,x.size].filter(Boolean).join(' · '))}</small><small>${pr?brl(pr*x.q):'Preço sob consulta'}</small></div><div class="qty"><button data-i="${i}" data-d="-1" aria-label="Menos">−</button><span>${x.q}</span><button data-i="${i}" data-d="1" aria-label="Mais">+</button></div></div>`;}).join('') : `<p class="empty">Sua sacola está vazia.</p>`;
+  const {t,c}=totals();
+  document.getElementById('total').textContent = brl(t);
+  document.getElementById('consultNote').hidden = !c;
+  document.getElementById('send').href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(orderText())}`;
+}
+document.getElementById('items').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const x=cart[b.dataset.i];x.q+=+b.dataset.d;if(x.q<1)cart.splice(b.dataset.i,1);save();});
+const dr=document.getElementById('drawer');
+const openBag=()=>{dr.classList.add('open');dr.setAttribute('aria-hidden','false');document.getElementById('closeBag').focus();};
+const closeBag=()=>{dr.classList.remove('open');dr.setAttribute('aria-hidden','true');};
+document.getElementById('openBag').addEventListener('click',openBag);
+document.getElementById('closeBag').addEventListener('click',closeBag);
+document.getElementById('shade').addEventListener('click',closeBag);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBag();});
+document.getElementById('send').addEventListener('click',e=>{if(!cart.length)e.preventDefault();});
+document.getElementById('copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(orderText());e.target.textContent='Pedido copiado ✓';}catch(err){e.target.textContent='Não foi possível copiar';}setTimeout(()=>e.target.textContent='Copiar pedido',1600);});
+
+const SB_URL='https://wnmanbsujoronbfwjulh.supabase.co', SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndubWFuYnN1am9yb25iZndqdWxoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NjMwNzEsImV4cCI6MjExMTUzOTA3MX0.T27a9sp8XsAA5KroKJGI9UMBd3nKzY5sK6-1vOZ61V0';
+const live = fetch(SB_URL+'/rest/v1/produtos?select=id,preco,precos,ativo',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}}).then(r=>r.ok?r.json():null).catch(()=>null);
+Promise.all([fetch('products.json').then(r=>r.json()), live]).then(([data,rows])=>{
+  if(Array.isArray(rows)){ const m=new Map(rows.map(r=>[r.id,r]));
+    data=data.filter(p=>{const r=m.get(p.id); return !r || r.ativo!==false;}).map(p=>{const r=m.get(p.id); if(!r) return p;
+      const q={...p}; if(r.precos&&typeof r.precos==='object'){ q.prices=r.precos; } else { q.price=(typeof r.preco==='number')?r.preco:(r.preco!=null?Number(r.preco):null); } return q; }); }
+
+  P = data.map(p=>({id:p.id,n:p.n,cat:[p.cat],d:p.d,v:p.v,sz:Array.isArray(p.sizes)?p.sizes:null,prices:(p.prices&&typeof p.prices==='object')?p.prices:{un:p.price},t:p.cat==='natal'?['natal','tshirt']:[TIPO_OF[p.cat]||'tshirt'],g:(p.prices&&typeof p.prices==='object')?Object.keys(p.prices):[p.cat==='masculino'?'masc':'fem']}));
+  document.getElementById('sub').textContent = `${P.length} modelos, muitos em várias cores.`;
+  try{cart=JSON.parse(localStorage.getItem('bmq-cart2')||'[]').filter(x=>{const p=byId(x.id);return p&&p.v[x.vi]&&(x.ver in p.prices);});}catch(e){cart=[];}
+  render(); drawCart();
+}).catch(()=>{document.getElementById('sub').textContent='Não foi possível carregar o catálogo. Atualize a página.';});
+}
+</script>
+</body>
+</html>

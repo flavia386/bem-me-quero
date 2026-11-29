@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel Bem me Quero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: caderno da dona da loja, calmo e direto
+   IDEA: o caderninho de fiado, em versão organizada
+   PICTURE: o próprio painel: números de quem deve no topo, listas logo abaixo
+   COLOUR and TYPE: rosa-pó e marrom da marca; verde só para pago, rosé queimado para pendente; Playfair itálico + Nunito
+   LAYOUT: cabeçalho, abas, cartões de resumo, listas em uma coluna */
+:root{color-scheme:light;--bg:#fdf6f3;--ink:#4a2a22;--soft:#f6e6e0;--line:#ead2c9;--brown:#5a3226;--mut:#8a6458;--blush:#f6e5df;--ok:#2f7a4f;--okbg:#e3f1e7;--due:#b3412f;--duebg:#fbe3dd;--part:#a86a12;--partbg:#fbefd9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #c98b7d;outline-offset:2px}
+header{background:var(--blush);border-bottom:1px solid var(--line);padding:12px max(4vw,16px);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:700;font-size:24px;display:flex;align-items:center;gap:8px}
+.logo img{height:34px}
+.lock{margin-left:auto;margin-right:6px;font-size:13px;color:var(--mut)}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:700;padding:10px 16px;border-radius:999px;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:var(--brown);color:#fff}
+main{max-width:980px;margin:0 auto;padding:20px max(4vw,16px) 60px}
+h1{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:clamp(28px,4vw,38px);line-height:1.1;margin:0 0 14px}
+h2{font-size:19px;margin:24px 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px}
+.kpi{background:var(--soft);border-radius:18px;padding:16px}
+.kpi b{display:block;font-size:clamp(24px,4vw,32px);line-height:1.1;white-space:nowrap}
+.kpi span{color:var(--mut);font-size:14px}
+.kpi.due{background:var(--duebg)}.kpi.due b{color:var(--due)}
+.kpi.ok{background:var(--okbg)}.kpi.ok b{color:var(--ok)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--brown);background:var(--brown);color:#fff;font-weight:800;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--brown)}
+.btn.sm{min-height:38px;padding:0 12px;font-size:14px}
+.btn.okb{background:var(--ok);border-color:var(--ok)}
+input,select,textarea{border:2px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;font-size:16px;min-height:44px;width:100%}
+textarea{min-height:110px;resize:vertical}
+.search{flex:1 1 220px;border-radius:999px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:700;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--brown);border-color:var(--brown);color:#fff}
+.list{display:flex;flex-direction:column;gap:10px}
+.row{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:start}
+.row h3{margin:0;font-size:17px}
+.row p{margin:0;color:var(--mut);font-size:14px;white-space:pre-line}
+.row .amt{text-align:right;font-weight:800;white-space:nowrap}
+.row .acts{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.st{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:2px 10px;margin-top:4px}
+.st.pago{background:var(--okbg);color:var(--ok)}.st.pendente{background:var(--duebg);color:var(--due)}.st.parcial{background:var(--partbg);color:var(--part)}
+.empty{padding:28px;text-align:center;color:var(--mut);background:var(--soft);border-radius:16px}
+.msg{padding:12px 16px;border-radius:12px;background:var(--partbg);color:#6b4510;margin:10px 0}
+.msg[hidden]{display:none}
+dialog{border:0;border-radius:20px;padding:0;width:min(560px,94vw);max-height:90vh;color:var(--ink);background:var(--bg)}
+dialog::backdrop{background:rgba(40,20,15,.45)}
+dialog form{padding:20px;display:grid;gap:12px}
+dialog h2{margin:0;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:26px}
+label{display:grid;gap:4px;font-weight:700;font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prices .row{grid-template-columns:minmax(0,1fr) 140px;align-items:center}
+.prices input{text-align:right}
+.hint{font-size:13px;color:var(--mut);font-weight:400}
+a.wa{color:var(--ok);font-weight:800}
+@media(max-width:600px){.two{grid-template-columns:1fr}.row{grid-template-columns:1fr}.row .amt{text-align:left}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<meta name="robots" content="noindex">
+</head>
+<body>
+<header>
+  <div class="logo"><img src="../lotus-brown.png" alt="">Bem me Quero · Painel</div>
+  <span class="lock">Privado: só você vê</span><button class="btn sm ghost" id="trocarSenha" type="button">Trocar senha</button><button class="btn sm ghost" id="sair" type="button" hidden>Sair</button>
+</header>
+<nav id="nav">
+  <a href="#resumo">Resumo</a><a href="#pedidos">Pedidos</a><a href="#clientes">Clientes</a><a href="#precos">Preços</a>
+</nav>
+<section id="login" hidden style="max-width:420px;margin:40px auto;padding:0 16px">
+  <h1>Entrar no painel</h1>
+  <form id="loginForm" style="display:grid;gap:12px">
+    <label>E-mail<input name="email" type="email" required autocomplete="username"></label>
+    <label>Senha<input name="senha" type="password" required autocomplete="current-password"></label>
+    <p class="err" style="color:var(--due);margin:0"></p>
+    <button class="btn">Entrar</button>
+  </form>
+</section>
+<main>
+  <p class="msg" id="status" hidden></p>
+  <section id="v-resumo"></section>
+  <section id="v-pedidos" hidden></section>
+  <section id="v-clientes" hidden></section>
+  <section id="v-precos" hidden></section>
+</main>
+
+<dialog id="dlg"><form id="form" method="dialog"></form></dialog>
+
+<script>
+{
+const PRODUCTS = [["natal-gola-alta-coracao-bordado","T-shirt Gola Alta Coração Bordado",1],["natal-gola-alta-coracao-de-strass","T-shirt Gola Alta Coração de Strass",2],["natal-gola-alta-coisas-boas","T-shirt Gola Alta Coisas Boas",1],["natal-gola-alta-sempre-foi-deus","T-shirt Gola Alta Sempre Foi Deus",1],["natal-gola-alta-laco-de-strass","T-shirt Gola Alta Laço de Strass",2],["natal-gola-alta-finding-happiness","T-shirt Gola Alta Finding Happiness",1],["natal-gola-alta-fe-florzinha","T-shirt Gola Alta Fé Florzinha",1],["natal-gola-alta-seja-forte-e-corajosa","T-shirt Gola Alta Seja Forte e Corajosa",1],["natal-strass-total","T-shirt Strass Total",2],["natal-perolas","T-shirt Pérolas",2],["natal-coracoes-vermelhos","T-shirt Corações Vermelhos",1],["natal-tres-coracoes-gratidao","T-shirt Três Corações Gratidão",1],["natal-mini-lacinhos-pretos","T-shirt Mini Lacinhos Pretos",1],["natal-lacos-dourados","T-shirt Laços Dourados",2],["natal-virgem-do-carmo","T-shirt Virgem do Carmo",1],["natal-virgem-de-fatima","T-shirt Virgem de Fátima",1],["natal-laco-poa","T-shirt Laço Poá",1],["natal-lacinhos-de-strass","T-shirt Lacinhos de Strass",1],["natal-coracoes-coloridos","T-shirt Corações Coloridos",1],["natal-tres-lacos-vermelhos","T-shirt Três Laços Vermelhos",1],["natal-merry-christmas","T-shirt Merry Christmas",1],["natal-itens-de-natal","T-shirt Itens de Natal",1],["natal-ursinha-cherished-darling","T-shirt Ursinha Cherished Darling",1],["natal-cachorrinhos-cherished","T-shirt Cachorrinhos Cherished",1],["natal-ursinha-jingle-bell","T-shirt Ursinha Jingle Bell",1],["natal-cachorrinho-the-cutest-christmas","T-shirt Cachorrinho The Cutest Christmas",1],["natal-estrelinhas-na-manga","T-shirt Estrelinhas na Manga",2],["natal-perolas-na-manga","T-shirt Pérolas na Manga",1],["natal-mini-brilhos","T-shirt Mini Brilhos",2],["natal-tachinhas","T-shirt Tachinhas",2],["natal-brilhos-no-ombro","T-shirt Brilhos no Ombro",1],["natal-coracao-na-manga","T-shirt Coração na Manga",1],["natal-arvore-de-natal-bordada","T-shirt Árvore de Natal Bordada",1],["natal-jesus-e-a-razao","T-shirt Jesus é a Razão",1],["natal-tres-lacos-dourados","T-shirt Três Laços Dourados",1],["natal-laco-de-strass","T-shirt Laço de Strass",2],["natal-chuva-de-strass","T-shirt Chuva de Strass",2],["natal-que-o-amor-prevaleca","T-shirt Que o Amor Prevaleça",1],["natal-que-a-fe-seja-infinita","T-shirt Que a Fé Seja Infinita",1],["natal-que-sejas-grata","T-shirt Que Sejas Grata",1],["natal-frase-dourada","T-shirt Frase Dourada",1],["natal-gratidao","T-shirt Gratidão",1],["t-shirt-max-life-happens","T-shirt Max Life Happens",1],["t-shirt-max-espresso","T-shirt Max Espresso",1],["t-shirt-max-so-cute","T-shirt Max So Cute",1],["t-shirt-max-sunny-mood","T-shirt Max Sunny Mood",1],["t-shirt-max-coastal-love","T-shirt Max Coastal Love",1],["t-shirt-max-gatinho-listrado","T-shirt Max Gatinho Listrado",1],["t-shirt-max-amore","T-shirt Max Amore",1],["t-shirt-max-motor-sport","T-shirt Max Motor Sport",1],["t-shirt-max-tucano-tropical","T-shirt Max Tucano Tropical",1],["t-shirt-max-best-mood","T-shirt Max Best Mood",1],["t-shirt-max-panda","T-shirt Max Panda",1],["t-shirt-max-strawberry","T-shirt Max Strawberry",1],["t-shirt-max-rio-de-janeiro","T-shirt Max Rio de Janeiro",1],["t-shirt-max-wild-at-heart","T-shirt Max Wild at Heart",1],["t-shirt-max-available","T-shirt Max Available",1],["t-shirt-max-pawparazzi","T-shirt Max Pawparazzi",1],["t-shirt-max-coffee-club","T-shirt Max Coffee Club",1],["t-shirt-max-bicolor-ursinho","T-shirt Max Bicolor Ursinho",1],["t-shirt-max-bicolor-ciao-bella-vita","T-shirt Max Bicolor Ciao Bella Vita",1],["t-shirt-max-bicolor-cool-girl","T-shirt Max Bicolor Cool Girl",1],["t-shirt-max-teddy-girl-club","T-shirt Max Teddy Girl Club",1],["t-shirt-max-cherry-club","T-shirt Max Cherry Club",1],["t-shirt-max-california","T-shirt Max California",1],["t-shirt-max-miss-fancy","T-shirt Max Miss Fancy",1],["t-shirt-max-be-the-sparkly-one","T-shirt Max Be the Sparkly One",1],["t-shirt-max-feline-glam","T-shirt Max Feline Glam",1],["t-shirt-max-pick-your-vibe","T-shirt Max Pick Your Vibe",1],["t-shirt-max-mare","T-shirt Max Mare",1],["t-shirt-max-sardine-di-sicilia","T-shirt Max Sardine di Sicilia",1],["t-shirt-max-lisa","T-shirt Max Lisa",2],["vestido-soho-canelado","Vestido Soho Canelado",13],["vestido-decotado-embutido","Vestido Decotado Embutido",14],["t-shirt-classy","T-shirt Classy",1],["t-shirt-charm","T-shirt Charm",1],["t-shirt-sweetie","T-shirt Sweetie",1],["t-shirt-ice-cream-shop","T-shirt Ice Cream Shop",1],["t-shirt-attitude","T-shirt Attitude",1],["t-shirt-good-vibes","T-shirt Good Vibes",1],["t-shirt-amour","T-shirt Amour",1],["t-shirt-majestic-grace","T-shirt Majestic Grace",1],["t-shirt-glamour-onca","T-shirt Glamour Onça",1],["t-shirt-cherry","T-shirt Cherry",1],["t-shirt-summer","T-shirt Summer",1],["t-shirt-ursinhos","T-shirt Ursinhos",1],["t-shirt-effortless-style","T-shirt Effortless Style",1],["t-shirt-cachorrinho-na-bolsa","T-shirt Cachorrinho na Bolsa",1],["t-shirt-simply-chic","T-shirt Simply Chic",1],["t-shirt-fluffy-besties","T-shirt Fluffy Besties",1],["t-shirt-glampop","T-shirt Glampop",1],["t-shirt-bowtiful","T-shirt Bowtiful",1],["t-shirt-lollipop-love","T-shirt Lollipop Love",1],["t-shirt-glam-cake","T-shirt Glam Cake",1],["t-shirt-wild-chic","T-shirt Wild Chic",1],["t-shirt-couture","T-shirt Couture",1],["t-shirt-poodle-chic","T-shirt Poodle Chic",1],["cropped-max-flawless","Cropped Max Flawless",1],["cropped-max-socially","Cropped Max Socially",1],["cropped-max-pure-love","Cropped Max Pure Love",1],["cropped-max-floral","Cropped Max Floral",1],["cropped-max-sparkle-attitude","Cropped Max Sparkle Attitude",1],["cropped-max-teddy-s-coffee-club","Cropped Max Teddy's Coffee Club",1],["cropped-max-shine-on","Cropped Max Shine On",1],["cropped-max-finesse","Cropped Max Finesse",1],["cropped-max-glamour-cherry","Cropped Max Glamour Cherry",1],["cropped-max-good-coffee","Cropped Max Good Coffee",1],["cropped-max-caffeinated","Cropped Max Caffeinated",1],["cropped-max-your-wings","Cropped Max Your Wings",1],["t-shirt-bordada-brilhos","T-shirt Bordada Brilhos",1],["t-shirt-bordada-flores","T-shirt Bordada Flores",1],["t-shirt-bordada-flores-e-coracoes","T-shirt Bordada Flores e Corações",1],["t-shirt-bordada-bolso-listrado","T-shirt Bordada Bolso Listrado",1],["t-shirt-estonada","T-shirt Estonada",3],["t-shirt-color-comfy-listrada","T-shirt Color Comfy Listrada",6],["regata-nadadora-gola-polo","Regata Nadadora Gola Polo",6],["t-shirt-gola-polo-canelada","T-shirt Gola Polo Canelada",12],["t-shirt-gola-alta","T-shirt Gola Alta",14],["camiseta-essencial-masculina","Camiseta Essencial Masculina",4],["t-shirt-gola-alta-canelada","T-shirt Gola Alta Canelada",9],["regata-gola-alta-canelada","Regata Gola Alta Canelada",6],["t-shirt-canelada-soho","T-shirt Canelada Soho",28]];
+const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl = n => (+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const num = s => { if(typeof s==='number') return s; const t=String(s||'').replace(/[^\d,.-]/g,''); if(!t) return 0; return +(t.includes(',')?t.replace(/\./g,'').replace(',','.'):t)||0; };
+const today = () => new Date().toISOString().slice(0,10);
+const fmtDate = d => d ? d.split('-').reverse().join('/') : '';
+const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const digits = s => String(s||'').replace(/\D/g,'');
+const waNum = s => { const d=digits(s); return d.length>=12?d:(d?'55'+d:''); };
+
+let db=null, clientes=[], pedidos=[], precos={};
+const statusEl=document.getElementById('status');
+const say=(t)=>{statusEl.textContent=t;statusEl.hidden=!t;};
+
+const stOf = p => { const t=num(p.total), g=num(p.pago); if(t>0 && g>=t) return 'pago'; if(g>0) return 'parcial'; return 'pendente'; };
+const stLabel = {pago:'Pago',parcial:'Pago em parte',pendente:'Pendente'};
+const cliName = id => (clientes.find(c=>c.id===id)||{}).nome || 'Cliente removido';
+const saldoCli = id => pedidos.filter(p=>p.cliente===id).reduce((s,p)=>s+Math.max(0,num(p.total)-num(p.pago)),0);
+
+// ---------- views
+let view='resumo', pf='todos', pq='', cq='';
+function show(){
+  const h=(location.hash||'#resumo').slice(1); view=['resumo','pedidos','clientes','precos'].includes(h)?h:'resumo';
+  document.querySelectorAll('nav a').forEach(a=>{ if(a.getAttribute('href')==='#'+view) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+  ['resumo','pedidos','clientes','precos'].forEach(v=>document.getElementById('v-'+v).hidden = v!==view);
+  render();
+}
+function render(){ ({resumo:rResumo,pedidos:rPedidos,clientes:rClientes,precos:rPrecos})[view](); }
+
+function pedidoRow(p){
+  const st=stOf(p), falta=Math.max(0,num(p.total)-num(p.pago)), c=clientes.find(x=>x.id===p.cliente);
+  const wa = c && waNum(c.whats) && falta>0 ? `https://wa.me/${waNum(c.whats)}?text=${encodeURIComponent(`Oi, ${c.nome.split(' ')[0]}! Tudo bem? Passando para lembrar do seu pedido de ${fmtDate(p.data)} na Bem me Quero. Ficou em aberto ${brl(falta)}. Qualquer dúvida, me chama 💕`)}` : '';
+  return `<div class="row">
+    <div><h3>${esc(cliName(p.cliente))}</h3><p>${esc(fmtDate(p.data))}${p.forma?' · '+esc(p.forma):''}${p.venc&&st!=='pago'?' · vence '+esc(fmtDate(p.venc)):''}</p><p>${esc(p.itens)}</p><span class="st ${st}">${stLabel[st]}</span></div>
+    <div class="amt">${brl(p.total)}${st!=='pago'?`<p>falta ${brl(falta)}</p>`:''}</div>
+    <div class="acts">${st!=='pago'?`<button class="btn sm okb" data-act="quitar" data-id="${esc(p.id)}">Marcar como pago</button><button class="btn sm ghost" data-act="pagar" data-id="${esc(p.id)}">Registrar pagamento</button>`:''}<button class="btn sm ghost" data-act="editP" data-id="${esc(p.id)}">Editar</button>${wa?`<a class="btn sm ghost" style="display:inline-flex;align-items:center;text-decoration:none" href="${wa}" target="_blank" rel="noopener">Cobrar no WhatsApp</a>`:''}</div>
+  </div>`;
+}
+function rResumo(){
+  const aberto=pedidos.reduce((s,p)=>s+Math.max(0,num(p.total)-num(p.pago)),0);
+  const mes=today().slice(0,7);
+  const recebMes=pedidos.reduce((s,p)=>s+(Array.isArray(p.pagamentos)?p.pagamentos:[]).filter(x=>String(x.data||'').slice(0,7)===mes).reduce((a,x)=>a+num(x.v),0),0);
+  const vendMes=pedidos.filter(p=>(p.data||'').slice(0,7)===mes).reduce((s,p)=>s+num(p.total),0);
+  const dev=clientes.map(c=>({c,s:saldoCli(c.id)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
+  document.getElementById('v-resumo').innerHTML = `<h1>Quem deve, quem pagou</h1>
+   <div class="kpis"><div class="kpi due"><b>${brl(aberto)}</b><span>a receber, ${dev.length} ${dev.length===1?'cliente':'clientes'}</span></div>
+   <div class="kpi ok"><b>${brl(recebMes)}</b><span>recebido neste mês</span></div>
+   <div class="kpi"><b>${brl(vendMes)}</b><span>vendido neste mês</span></div>
+   <div class="kpi"><b>${clientes.length}</b><span>clientes cadastrados</span></div></div>
+   <div class="bar"><button class="btn" data-act="newP">Novo pedido</button><button class="btn ghost" data-act="newC">Nova cliente</button></div>
+   ${contas.length?`<h2>Contas da loja</h2><div class="list">${contas.map(c=>{const falta=Math.max(0,num(c.valor)-num(c.pago));return `<div class="row"><div><h3>${esc(c.descricao)}</h3><p>${esc(c.obs)}</p><span class="st ${falta>0?'pendente':'pago'}">${falta>0?'Falta devolver '+brl(falta):'Quitado'}</span></div><div class="amt">${brl(c.valor)}<p>devolvido ${brl(c.pago)}</p></div>${falta>0?`<div class="acts"><button class="btn sm" data-act="pagarConta" data-id="${esc(c.id)}">Registrar devolução</button></div>`:''}</div>`;}).join('')}</div>`:''}
+   <h2>Pagamentos em aberto</h2>
+   <div class="list">${dev.length?dev.map(({c,s})=>`<div class="row"><div><h3>${esc(c.nome)}</h3><p>${esc(c.whats||'sem WhatsApp')}</p></div><div class="amt" style="color:var(--due)">${brl(s)}</div><div class="acts"><button class="btn sm ghost" data-act="verCli" data-id="${esc(c.id)}">Ver pedidos</button></div></div>`).join(''):'<div class="empty">Ninguém devendo. 🌸</div>'}</div>`;
+}
+function rPedidos(){
+  let list=pedidos.slice().sort((a,b)=>(b.data||'').localeCompare(a.data||''));
+  if(pf!=='todos') list=list.filter(p=>pf==='aberto'?stOf(p)!=='pago':stOf(p)==='pago');
+  if(pq) list=list.filter(p=>norm(cliName(p.cliente)+' '+p.itens).includes(pq));
+  const el=document.getElementById('v-pedidos');
+  if(!el.dataset.built){el.dataset.built=1;el.innerHTML=`<h1>Pedidos</h1><div class="bar"><button class="btn" data-act="newP">Novo pedido</button>${['todos','aberto','pago'].map(k=>`<button class="chip" data-pf="${k}">${{todos:'Todos',aberto:'Em aberto',pago:'Pagos'}[k]}</button>`).join('')}<input class="search" id="pq" type="search" placeholder="Buscar cliente ou peça" aria-label="Buscar pedidos"></div><div class="list" id="plist"></div>`;
+    document.getElementById('pq').addEventListener('input',e=>{pq=norm(e.target.value);rPedidos();});}
+  el.querySelectorAll('[data-pf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pf===pf));
+  document.getElementById('plist').innerHTML = list.length?list.map(pedidoRow).join(''):'<div class="empty">Nenhum pedido aqui ainda.</div>';
+}
+function rClientes(){
+  let list=clientes.slice().sort((a,b)=>norm(a.nome).localeCompare(norm(b.nome)));
+  if(cq) list=list.filter(c=>norm(c.nome+' '+c.whats+' '+c.cidade).includes(cq));
+  const el=document.getElementById('v-clientes');
+  if(!el.dataset.built){el.dataset.built=1;el.innerHTML=`<h1>Clientes</h1><div class="bar"><button class="btn" data-act="newC">Nova cliente</button><input class="search" id="cq" type="search" placeholder="Buscar nome, WhatsApp ou cidade" aria-label="Buscar clientes"></div><div class="list" id="clist"></div>`;
+    document.getElementById('cq').addEventListener('input',e=>{cq=norm(e.target.value);rClientes();});}
+  document.getElementById('clist').innerHTML = list.length?list.map(c=>{const s=saldoCli(c.id),n=pedidos.filter(p=>p.cliente===c.id).length;return `<div class="row"><div><h3>${esc(c.nome)}</h3><p>${[c.whats&&waNum(c.whats)?`<a class="wa" href="https://wa.me/${waNum(c.whats)}" target="_blank" rel="noopener">${esc(c.whats)}</a>`:esc(c.whats),esc(c.cidade),c.tam?'Tam. '+esc(c.tam):'',c.aniv?'Aniversário '+esc(fmtDate('2000-'+c.aniv).slice(0,5)):''].filter(Boolean).join(' · ')}</p>${c.obs?`<p>${esc(c.obs)}</p>`:''}</div><div class="amt">${s>0?`<span style="color:var(--due)">deve ${brl(s)}</span>`:'<span style="color:var(--ok)">em dia</span>'}<p>${n} ${n===1?'pedido':'pedidos'}</p></div><div class="acts"><button class="btn sm" data-act="newP" data-cli="${esc(c.id)}">Novo pedido</button><button class="btn sm ghost" data-act="verCli" data-id="${esc(c.id)}">Ver pedidos</button><button class="btn sm ghost" data-act="editC" data-id="${esc(c.id)}">Editar</button></div></div>`;}).join(''):'<div class="empty">Nenhuma cliente cadastrada ainda. Toque em "Nova cliente".</div>';
+}
+function rPrecos(){
+  const el=document.getElementById('v-precos');
+  if(el.dataset.built){ el.querySelectorAll('input[data-pid]').forEach(i=>{ if(document.activeElement!==i){const v=precos[i.dataset.pid]; i.value = v? String(v).replace('.',','):'';} }); return; }
+  el.dataset.built=1;
+  el.innerHTML=`<h1>Preços das peças</h1><p class="hint">Preencha o preço de venda de cada modelo (vale para todas as cores). Salva sozinho quando você sai do campo. O preço novo aparece no site na hora.</p>
+  <div class="list prices">${PRODUCTS.map(([id,n,k])=>`<div class="row"><div><h3>${esc(n)}</h3><p>${k} ${k===1?'cor':'cores'}</p></div><input inputmode="decimal" placeholder="R$ 0,00" aria-label="Preço de ${esc(n)}" data-pid="${esc(id)}" value="${precos[id]?String(precos[id]).replace('.',','):''}"></div>`).join('')}</div>`;
+  el.addEventListener('change',async e=>{const i=e.target.closest('input[data-pid]');if(!i)return;const v=num(i.value);
+    try{ if(v>0) await db.doc('precos/'+i.dataset.pid).set({price:v,nome:PRODUCTS.find(p=>p[0]===i.dataset.pid)[1]}); else await db.doc('precos/'+i.dataset.pid).delete(); i.style.borderColor='var(--ok)'; setTimeout(()=>i.style.borderColor='',1200);}catch(err){say('Não foi possível salvar o preço. Tente de novo.');}});
+}
+
+// ---------- dialogs
+const dlg=document.getElementById('dlg'), form=document.getElementById('form');
+let onSave=null;
+function open(html,save){form.innerHTML=html;onSave=save;dlg.showModal();const f=form.querySelector('input,select,textarea');if(f)f.focus();}
+form.addEventListener('submit',async e=>{
+  const sub=e.submitter; if(!sub||sub.value!=='save'){return;}
+  e.preventDefault(); if(!form.reportValidity()) return;
+  const data=Object.fromEntries(new FormData(form).entries());
+  sub.disabled=true;
+  try{ await onSave(data); dlg.close(); }catch(err){ say('Não foi possível salvar. Verifique a conexão e tente de novo.'); sub.disabled=false; }
+});
+form.addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;
+  if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='Toque de novo para excluir';return;}
+  try{await db.doc(b.dataset.del).delete();dlg.close();}catch(err){say('Não foi possível excluir.');}});
+const foot = (del) => `<div class="bar"><button class="btn" value="save">Salvar</button><button class="btn ghost" value="cancel" formnovalidate>Cancelar</button>${del?`<button type="button" class="btn ghost" style="margin-left:auto;border-color:var(--due);color:var(--due)" data-del="${esc(del)}">Excluir</button>`:''}</div>`;
+
+function cliForm(c={}){
+  open(`<h2>${c.id?'Editar cliente':'Nova cliente'}</h2>
+   <label>Nome<input name="nome" required value="${esc(c.nome)}"></label>
+   <div class="two"><label>WhatsApp<input name="whats" inputmode="tel" placeholder="(47) 99999-9999" value="${esc(c.whats)}"></label><label>Cidade / bairro<input name="cidade" value="${esc(c.cidade)}"></label></div>
+   <label>Endereço de entrega<input name="end" value="${esc(c.end)}"></label>
+   <div class="two"><label>Tamanho que costuma usar<input name="tam" placeholder="M" value="${esc(c.tam)}"></label><label>Aniversário (dia e mês)<input name="aniv" placeholder="25/12" value="${c.aniv?esc(c.aniv.split('-').reverse().join('/')):''}"></label></div>
+   <label>Observações<textarea name="obs" placeholder="Gosta de cores claras, paga sempre no Pix…">${esc(c.obs)}</textarea></label>${foot(c.id?'clientes/'+c.id:'')}`,
+   async d=>{const m=String(d.aniv||'').match(/(\d{1,2})\D+(\d{1,2})/);d.aniv=m?`${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:'';
+     const ref=c.id?db.doc('clientes/'+c.id):db.collection('clientes').doc(); await ref.set({...d,criado:c.criado||today()});});
+}
+function parseZap(t){
+  const lines=String(t).split('\n').filter(l=>/^\s*[•\-*]/.test(l)).map(l=>l.replace(/^\s*[•\-*]\s*/,''));
+  const tm=String(t).match(/Total:\s*R\$\s*([\d.,]+)/);
+  return {itens:lines.length?lines.join('\n'):String(t).trim(), total:tm?num(tm[1]):0};
+}
+function pedForm(p={},preCli=''){
+  const opts=clientes.slice().sort((a,b)=>norm(a.nome).localeCompare(norm(b.nome))).map(c=>`<option value="${esc(c.id)}" ${c.id===(p.cliente||preCli)?'selected':''}>${esc(c.nome)}</option>`).join('');
+  if(!clientes.length){ say('Cadastre a cliente primeiro, depois crie o pedido.'); cliForm(); return; }
+  open(`<h2>${p.id?'Editar pedido':'Novo pedido'}</h2>
+   <label>Cliente<select name="cliente" required>${opts}</select></label>
+   <label>Peças <span class="hint">Pode colar aqui a mensagem do pedido que chegou pelo WhatsApp.</span><textarea name="itens" id="itens" required>${esc(p.itens)}</textarea></label>
+   <div class="two"><label>Total do pedido<input name="total" id="tot" inputmode="decimal" required placeholder="0,00" value="${p.total?String(p.total).replace('.',','):''}"></label><label>Já pago<input name="pago" inputmode="decimal" placeholder="0,00" value="${p.pago?String(p.pago).replace('.',','):''}"></label></div>
+   <div class="two"><label>Data do pedido<input type="date" name="data" required value="${esc(p.data||today())}"></label><label>Vencimento<input type="date" name="venc" value="${esc(p.venc)}"></label></div>
+   <label>Forma de pagamento<select name="forma">${['','Pix','Dinheiro','Cartão de crédito','Cartão de débito','Fiado / a prazo'].map(f=>`<option ${f===(p.forma||'')?'selected':''}>${f}</option>`).join('')}</select></label>${foot(p.id?'pedidos/'+p.id:'')}`,
+   async d=>{d.total=num(d.total);d.pago=num(d.pago);const ref=p.id?db.doc('pedidos/'+p.id):db.collection('pedidos').doc();
+     const was=p.id?stOf(p):'pendente'; const pags=Array.isArray(p.pagamentos)?p.pagamentos.slice():[]; const diff=d.pago-num(p.pago); if(diff) pags.push({v:diff,data:today()});
+     const body={...d,pagamentos:pags,pagoEm:p.pagoEm||''}; if(stOf(body)==='pago'&&was!=='pago') body.pagoEm=today(); await ref.set(body);});
+  const it=document.getElementById('itens');
+  it.addEventListener('paste',()=>setTimeout(()=>{const r=parseZap(it.value);if(r.itens!==it.value.trim()){it.value=r.itens;} if(r.total&&!num(document.getElementById('tot').value)) document.getElementById('tot').value=String(r.total.toFixed(2)).replace('.',',');},0));
+}
+function pagarForm(p){
+  const falta=Math.max(0,num(p.total)-num(p.pago));
+  open(`<h2>Registrar pagamento</h2><p>${esc(cliName(p.cliente))} · falta ${brl(falta)}</p>
+   <label>Valor recebido agora<input name="v" inputmode="decimal" required value="${String(falta.toFixed(2)).replace('.',',')}"></label>
+   <label>Forma<select name="forma">${['Pix','Dinheiro','Cartão de crédito','Cartão de débito'].map(f=>`<option ${f===p.forma?'selected':''}>${f}</option>`).join('')}</select></label>${foot('')}`,
+   async d=>{const pago=num(p.pago)+num(d.v);const body={pago,forma:d.forma,pagamentos:[...(Array.isArray(p.pagamentos)?p.pagamentos:[]),{v:num(d.v),data:today()}]};if(pago>=num(p.total))body.pagoEm=today();await db.doc('pedidos/'+p.id).update(body);});
+}
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act],[data-pf]'); if(!b||!db) return;
+  if(b.dataset.pf){pf=b.dataset.pf;rPedidos();return;}
+  const id=b.dataset.id, a=b.dataset.act, p=pedidos.find(x=>x.id===id), c=clientes.find(x=>x.id===id);
+  if(a==='pagarConta'){ const k=contas.find(x=>x.id===id); if(k){ const falta=Math.max(0,num(k.valor)-num(k.pago));
+    open(`<h2>Registrar devolução</h2><p>${esc(k.descricao)} · falta ${brl(falta)}</p><label>Valor devolvido agora<input name="v" inputmode="decimal" required value="${String(falta.toFixed(2)).replace('.',',')}"></label>${foot('')}`,
+      async d=>{ await db.doc('contas/'+k.id).update({pago:num(k.pago)+num(d.v),pagamentos:[...(Array.isArray(k.pagamentos)?k.pagamentos:[]),{v:num(d.v),data:today()}]}); }); } return; }
+  if(a==='newC') cliForm();
+  if(a==='editC'&&c) cliForm(c);
+  if(a==='newP') pedForm({},b.dataset.cli||'');
+  if(a==='editP'&&p) pedForm(p);
+  if(a==='pagar'&&p) pagarForm(p);
+  if(a==='quitar'&&p){ try{await db.doc('pedidos/'+p.id).update({pago:num(p.total),pagoEm:today(),pagamentos:[...(Array.isArray(p.pagamentos)?p.pagamentos:[]),{v:num(p.total)-num(p.pago),data:today()}]});}catch(err){say('Não foi possível marcar como pago.');} }
+  if(a==='verCli'&&c){ pq=norm(c.nome); pf='todos'; location.hash='#pedidos'; setTimeout(()=>{const i=document.getElementById('pq'); if(i){i.value=c.nome;} rPedidos();},0); }
+});
+window.addEventListener('hashchange',show);
+
+// ---------- data
+show();
+// ---------- Supabase
+const SB_URL='https://wnmanbsujoronbfwjulh.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndubWFuYnN1am9yb25iZndqdWxoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NjMwNzEsImV4cCI6MjExMTUzOTA3MX0.T27a9sp8XsAA5KroKJGI9UMBd3nKzY5sK6-1vOZ61V0';
+const sb = window.supabase.createClient(SB_URL, SB_KEY);
+const MAP = {
+  clientes:{table:'clientes',f:{nome:'nome',whats:'whats',cidade:'cidade',end:'endereco',tam:'tamanho',aniv:'aniversario',obs:'obs',criado:'criado_em'}},
+  pedidos:{table:'pedidos',f:{cliente:'cliente_id',itens:'itens',total:'total',pago:'pago',pagamentos:'pagamentos',pagoEm:'pago_em',data:'data',venc:'vencimento',forma:'forma',obs:'obs'}},
+  precos:{table:'produtos',f:{price:'preco'}},
+  contas:{table:'contas',f:{descricao:'descricao',tipo:'tipo',valor:'valor',pago:'pago',pagamentos:'pagamentos',data:'data',obs:'obs'}}
+};
+const DATES=new Set(['pago_em','vencimento','data','criado_em']);
+const toRow=(col,o)=>{const r={},f=MAP[col].f;for(const k in o){if(f[k]){let v=o[k];if(DATES.has(f[k])&&!v)v=null;r[f[k]]=v;}}return r;};
+const fromRow=(col,r)=>{const o={},f=MAP[col].f;for(const k in f){let v=r[f[k]];if(v===null||v===undefined)v=(k==='pagamentos'?[]:'');if(f[k]==='criado_em'&&v)v=String(v).slice(0,10);o[k]=v;}return o;};
+const subs={};
+async function refresh(col){
+  if(!subs[col]) return;
+  let q=sb.from(MAP[col].table).select('*');
+  if(col==='precos') q=sb.from('produtos').select('id,preco').not('preco','is',null);
+  const {data,error}=await q;
+  if(error){ say('Erro ao carregar os dados. Recarregue a página.'); return; }
+  subs[col]({docs:data.map(r=>({id:r.id,data:()=>fromRow(col,r)})),metadata:{fromCache:false}});
+}
+const docRef=(col,id)=>({
+  async set(o){ const row=toRow(col,o);
+    if(col==='precos'){ const {error}=await sb.from('produtos').update(row).eq('id',id); if(error) throw error; }
+    else { const {error}=await sb.from(MAP[col].table).upsert({id,...row}); if(error) throw error; }
+    refresh(col); },
+  async update(o){ const {error}=await sb.from(MAP[col].table).update(toRow(col,o)).eq('id',id); if(error) throw error; refresh(col); },
+  async delete(){
+    if(col==='precos'){ const {error}=await sb.from('produtos').update({preco:null}).eq('id',id); if(error) throw error; }
+    else { const {error}=await sb.from(MAP[col].table).delete().eq('id',id); if(error) throw error; }
+    refresh(col); }
+});
+const SBDB={
+  doc(path){const [col,id]=path.split('/');return docRef(col,id);},
+  collection(col){return {doc:(id)=>docRef(col,id||crypto.randomUUID()),onSnapshot(cb){subs[col]=cb;refresh(col);return()=>{delete subs[col];};}};}
+};
+let contas=[];
+async function startData(){
+  db=SBDB; say('Carregando seus dados…');
+  const {data:ok}=await sb.rpc('is_admin');
+  if(!ok){ say('Este e-mail não tem acesso ao painel.'); await sb.auth.signOut(); showLogin(); return; }
+  document.getElementById('login').hidden=true; document.getElementById('sair').hidden=false;
+  let got=0; const done=()=>{ if(++got>=4) say(''); };
+  const sub=(col,cb)=>db.collection(col).onSnapshot(s=>{cb(s.docs.map(d=>({id:d.id,...d.data()})));done();render();});
+  sub('clientes',r=>clientes=r);
+  sub('pedidos',r=>pedidos=r);
+  sub('precos',r=>{precos={};r.forEach(x=>precos[x.id]=x.price);});
+  sub('contas',r=>contas=r);
+}
+function showLogin(){ document.getElementById('login').hidden=false; document.getElementById('sair').hidden=true; say(''); }
+document.getElementById('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault(); const f=e.target, btn=f.querySelector('button'); btn.disabled=true; f.querySelector('.err').textContent='';
+  const {error}=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.senha.value});
+  btn.disabled=false;
+  if(error){ f.querySelector('.err').textContent='E-mail ou senha incorretos.'; return; }
+  startData();
+});
+document.getElementById('sair').addEventListener('click',async()=>{ await sb.auth.signOut(); location.reload(); });
+document.getElementById('trocarSenha').addEventListener('click',()=>{
+  open(`<h2>Trocar senha</h2><label>Nova senha (mínimo 8 caracteres)<input name="s1" type="password" minlength="8" required autocomplete="new-password"></label><label>Repita a nova senha<input name="s2" type="password" minlength="8" required autocomplete="new-password"></label>${foot('')}`,
+   async d=>{ if(d.s1!==d.s2){ say('As senhas não são iguais.'); throw new Error('x'); } const {error}=await sb.auth.updateUser({password:d.s1}); if(error) throw error; say('Senha trocada.'); setTimeout(()=>say(''),2500); });
+});
+(async()=>{ const {data:{session}}=await sb.auth.getSession(); if(session) startData(); else showLogin(); })();
+}
+</script>
+</body>
+</html>
