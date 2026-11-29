@@ -75,6 +75,13 @@ footer .note{color:var(--mut)}
 .qty{display:flex;align-items:center;gap:4px}
 .qty button{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:var(--bg)}
 .total{display:flex;justify-content:space-between;font-weight:800;font-size:20px;padding:12px 0;border-top:2px solid var(--line)}
+.panel{overflow-y:auto}.items{flex:none!important;overflow:visible!important}
+.meus{border-top:2px solid var(--line);padding:12px 0;display:grid;gap:8px}
+.meus form{display:grid;gap:8px}.meus label{display:grid;gap:3px;font-size:13px;font-weight:700;color:var(--mut)}
+.meus input{min-height:44px;border:2px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:#fff;color:var(--ink)}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.meus p{margin:0}.err{color:#b3412f;font-weight:700;font-size:14px}
+.linkbtn{border:0;background:none;color:var(--red2);font-weight:800;text-decoration:underline;padding:6px 0;cursor:pointer;justify-self:start}
 .send{display:flex;justify-content:center;align-items:center;min-height:52px;border-radius:999px;background:#1f9d55;color:#fff;font-weight:800;text-decoration:none}
 .copy{min-height:44px;border:2px solid var(--line);background:var(--bg);border-radius:999px;margin-top:8px;font-weight:600}
 @media(max-width:600px){.hero{grid-template-columns:1fr}.hero svg{max-width:420px;margin:0 auto}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:10px;border-radius:16px}.card h3{font-size:15px}.price{font-size:17px}.logo{font-size:26px}}
@@ -104,6 +111,7 @@ footer .note{color:var(--mut)}
 .zx{position:absolute;top:12px;right:12px;width:48px;height:48px;border-radius:50%;border:0;background:#fbefea;color:#4a2a22;font-size:28px;cursor:pointer}
 .zn{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:rgba(251,239,234,.9);color:#4a2a22;font-size:28px;cursor:pointer}
 .zp{left:10px}.zf{right:10px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -150,7 +158,7 @@ footer .note{color:var(--mut)}
 <footer class="band">
   <img src="lotus-brown.png" alt=""><div class="logo" style="justify-content:center">Bem me Quero</div>
   <p>Moda com carinho para você e quem você ama.</p>
-  <p><a class="cta" href="https://wa.me/5547996931378" target="_blank" rel="noopener">WhatsApp (47) 99693-1378</a></p>
+  <p><a class="cta" id="cadastro" href="#" style="margin-right:8px">Fazer meu cadastro</a><a class="cta" href="https://wa.me/5547996931378" target="_blank" rel="noopener">WhatsApp (47) 99693-1378</a></p>
   <p class="note">Preços e estoque confirmados no atendimento. Peças marcadas "sob consulta" têm o valor informado pelo WhatsApp.</p>
 </footer>
 
@@ -161,6 +169,21 @@ footer .note{color:var(--mut)}
     <div class="items" id="items"></div>
     <div class="total"><span>Total</span><span id="total">R$ 0,00</span></div>
     <p class="note" id="consultNote" hidden>Alguns itens têm preço sob consulta. A gente informa o valor final pelo WhatsApp.</p>
+    <section class="meus" id="meus">
+      <div id="meusResumo" hidden><b>Seus dados</b><p id="meusTxt"></p><button type="button" class="linkbtn" id="meusEdit">Alterar meus dados</button></div>
+      <form id="meusForm" novalidate>
+        <b>Seus dados para o pedido</b>
+        <p class="note" style="margin:2px 0 8px">Preencha uma vez só: fica salvo neste celular para as próximas compras.</p>
+        <label>Nome completo*<input name="nome" autocomplete="name" required></label>
+        <label>WhatsApp com DDD*<input name="whats" type="tel" inputmode="tel" autocomplete="tel" placeholder="(47) 99999-9999" required></label>
+        <label>Cidade / bairro<input name="cidade" autocomplete="address-level2"></label>
+        <label>Endereço para entrega<input name="endereco" autocomplete="street-address" placeholder="Rua, número, complemento"></label>
+        <div class="two2"><label>Tamanho que costuma usar<input name="tamanho" placeholder="M"></label><label>Aniversário<input name="aniversario" inputmode="numeric" placeholder="dd/mm"></label></div>
+        <p class="err" id="meusErr" hidden></p>
+        <button class="copy" id="meusSalvar" type="submit">Salvar meus dados</button>
+      </form>
+      <p class="note" style="font-size:12px;margin:6px 0 0">Seus dados ficam só com a Bem me Quero, para atender seus pedidos.</p>
+    </section>
     <a class="send" id="send" href="#" target="_blank" rel="noopener">Enviar pedido pelo WhatsApp</a>
     <button class="copy" id="copy">Copiar pedido</button>
   </div>
@@ -318,7 +341,8 @@ function totals(){let t=0,c=false;for(const x of cart){const pr=priceOf(byId(x.i
 function orderText(){
   const lines = cart.map(x=>{const pr=priceOf(byId(x.id),x.ver);return `• ${x.q}x ${itemName(x)} (${pr?brl(pr*x.q):'preço a consultar'})`;});
   const {t,c}=totals();
-  return `Olá, Bem me Quero! Quero fazer este pedido:\n${lines.join('\n')}\nTotal: ${brl(t)}${c?' + itens a consultar':''}`;
+  const k=cli(); const quem=k?`\n\nMeus dados:\n${k.nome} · ${k.whats}${k.endereco?`\nEntrega: ${k.endereco}${k.cidade?' – '+k.cidade:''}`:(k.cidade?`\nCidade: ${k.cidade}`:'')}`:'';
+  return `Olá, Bem me Quero! Quero fazer este pedido:\n${lines.join('\n')}\nTotal: ${brl(t)}${c?' + itens a consultar':''}${quem}`;
 }
 function thumb(x){const p=byId(x.id);return p.ill?shirt(p.ill.m,p.v[x.vi].key,x.ver):`<img src="${esc(imgsOf(p,x.vi,x.ver)[0])}" alt="">`;}
 function drawCart(){
@@ -338,7 +362,28 @@ document.getElementById('openBag').addEventListener('click',openBag);
 document.getElementById('closeBag').addEventListener('click',closeBag);
 document.getElementById('shade').addEventListener('click',closeBag);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBag();});
-document.getElementById('send').addEventListener('click',e=>{if(!cart.length)e.preventDefault();});
+function cli(){ try{ const k=JSON.parse(localStorage.getItem('bmq-cliente')||'null'); return k&&k.nome&&k.whats?k:null; }catch(e){ return null; } }
+const mf=document.getElementById('meusForm');
+function lerForm(){ const f=Object.fromEntries(new FormData(mf).entries()); for(const k in f) f[k]=String(f[k]).trim(); return f; }
+function validar(f){ const d=f.whats.replace(/\D/g,''); if(f.nome.length<2) return 'Escreva seu nome.'; if(d.length<10||d.length>13) return 'Confira o WhatsApp com DDD.'; return ''; }
+function aniv(s){ const m=String(s||'').match(/(\d{1,2})\D+(\d{1,2})/); return m?`${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:''; }
+function rpcSite(cliente,itens,total){ try{ fetch(SB_URL+'/rest/v1/rpc/pedido_site',{method:'POST',keepalive:true,headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({cliente:{...cliente,aniversario:aniv(cliente.aniversario)},itens,total})}).catch(()=>{}); }catch(e){} }
+function drawMeus(){ const k=cli(); document.getElementById('meusResumo').hidden=!k; mf.hidden=!!k;
+  if(k){ document.getElementById('meusTxt').textContent=[k.nome,k.whats,[k.endereco,k.cidade].filter(Boolean).join(' – ')].filter(Boolean).join(' · '); }
+  else { const v=JSON.parse(localStorage.getItem('bmq-cliente-rasc')||'{}'); for(const n in v){ if(mf.elements[n]&&!mf.elements[n].value) mf.elements[n].value=v[n]; } } }
+function salvarForm(){ const f=lerForm(), er=validar(f), el=document.getElementById('meusErr'); el.hidden=!er; el.textContent=er; if(er){ mf.elements[f.nome.length<2?'nome':'whats'].focus(); return null; }
+  try{ localStorage.setItem('bmq-cliente',JSON.stringify(f)); }catch(e){} drawMeus(); drawCart(); return f; }
+mf.addEventListener('input',()=>{ try{ localStorage.setItem('bmq-cliente-rasc',JSON.stringify(lerForm())); }catch(e){} });
+mf.addEventListener('submit',e=>{ e.preventDefault(); const f=salvarForm(); if(f){ rpcSite(f,null,null); const b=document.getElementById('meusSalvar'); } });
+document.getElementById('meusEdit').addEventListener('click',()=>{ const k=cli()||{}; for(const n in k){ if(mf.elements[n]) mf.elements[n].value=k[n]; } document.getElementById('meusResumo').hidden=true; mf.hidden=false; mf.elements.nome.focus(); try{ localStorage.removeItem('bmq-cliente'); }catch(e){} });
+document.getElementById('send').addEventListener('click',e=>{
+  if(!cart.length){ e.preventDefault(); return; }
+  let k=cli();
+  if(!k){ k=salvarForm(); if(!k){ e.preventDefault(); return; } e.currentTarget.href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(orderText())}`; }
+  const {t}=totals(); rpcSite(k,orderText(),t);
+});
+document.getElementById('cadastro')?.addEventListener('click',e=>{ e.preventDefault(); openBag(); setTimeout(()=>document.getElementById('meus').scrollIntoView({behavior:'smooth'}),100); });
+drawMeus();
 document.getElementById('copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(orderText());e.target.textContent='Pedido copiado ✓';}catch(err){e.target.textContent='Não foi possível copiar';}setTimeout(()=>e.target.textContent='Copiar pedido',1600);});
 
 const SB_URL='https://wnmanbsujoronbfwjulh.supabase.co', SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndubWFuYnN1am9yb25iZndqdWxoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NjMwNzEsImV4cCI6MjExMTUzOTA3MX0.T27a9sp8XsAA5KroKJGI9UMBd3nKzY5sK6-1vOZ61V0';

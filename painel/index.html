@@ -132,7 +132,7 @@ function pedidoRow(p){
   const st=stOf(p), falta=Math.max(0,num(p.total)-num(p.pago)), c=clientes.find(x=>x.id===p.cliente);
   const wa = c && waNum(c.whats) && falta>0 ? `https://wa.me/${waNum(c.whats)}?text=${encodeURIComponent(`Oi, ${c.nome.split(' ')[0]}! Tudo bem? Passando para lembrar do seu pedido de ${fmtDate(p.data)} na Bem me Quero. Ficou em aberto ${brl(falta)}. Qualquer dúvida, me chama 💕`)}` : '';
   return `<div class="row">
-    <div><h3>${esc(cliName(p.cliente))}</h3><p>${esc(fmtDate(p.data))}${p.forma?' · '+esc(p.forma):''}${p.venc&&st!=='pago'?' · vence '+esc(fmtDate(p.venc)):''}</p><p>${esc(p.itens)}</p><span class="st ${st}">${stLabel[st]}</span></div>
+    <div><h3>${esc(cliName(p.cliente))}</h3><p>${esc(fmtDate(p.data))}${p.forma?' · '+esc(p.forma):''}${p.venc&&st!=='pago'?' · vence '+esc(fmtDate(p.venc)):''}</p><p>${esc(p.itens)}</p><span class="st ${st}">${stLabel[st]}</span>${p.origem==='site'?' <span class="st parcial">Pedido pelo site</span>':''}</div>
     <div class="amt">${brl(p.total)}${st!=='pago'?`<p>falta ${brl(falta)}</p>`:''}</div>
     <div class="acts">${st!=='pago'?`<button class="btn sm okb" data-act="quitar" data-id="${esc(p.id)}">Marcar como pago</button><button class="btn sm ghost" data-act="pagar" data-id="${esc(p.id)}">Registrar pagamento</button>`:''}<button class="btn sm ghost" data-act="editP" data-id="${esc(p.id)}">Editar</button>${wa?`<a class="btn sm ghost" style="display:inline-flex;align-items:center;text-decoration:none" href="${wa}" target="_blank" rel="noopener">Cobrar no WhatsApp</a>`:''}</div>
   </div>`;
@@ -259,8 +259,8 @@ const SB_URL='https://wnmanbsujoronbfwjulh.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndubWFuYnN1am9yb25iZndqdWxoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NjMwNzEsImV4cCI6MjExMTUzOTA3MX0.T27a9sp8XsAA5KroKJGI9UMBd3nKzY5sK6-1vOZ61V0';
 const sb = window.supabase.createClient(SB_URL, SB_KEY);
 const MAP = {
-  clientes:{table:'clientes',f:{nome:'nome',whats:'whats',cidade:'cidade',end:'endereco',tam:'tamanho',aniv:'aniversario',obs:'obs',criado:'criado_em'}},
-  pedidos:{table:'pedidos',f:{cliente:'cliente_id',itens:'itens',total:'total',pago:'pago',pagamentos:'pagamentos',pagoEm:'pago_em',data:'data',venc:'vencimento',forma:'forma',obs:'obs'}},
+  clientes:{table:'clientes',f:{nome:'nome',whats:'whats',cidade:'cidade',end:'endereco',tam:'tamanho',aniv:'aniversario',obs:'obs',criado:'criado_em',origem:'origem'}},
+  pedidos:{table:'pedidos',f:{cliente:'cliente_id',itens:'itens',total:'total',pago:'pago',pagamentos:'pagamentos',pagoEm:'pago_em',data:'data',venc:'vencimento',forma:'forma',obs:'obs',origem:'origem'}},
   precos:{table:'produtos',f:{price:'preco'}},
   contas:{table:'contas',f:{descricao:'descricao',tipo:'tipo',valor:'valor',pago:'pago',pagamentos:'pagamentos',data:'data',obs:'obs'}}
 };
