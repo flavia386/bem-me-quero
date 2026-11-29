@@ -108,7 +108,7 @@ const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/
 const digits = s => String(s||'').replace(/\D/g,'');
 const waNum = s => { const d=digits(s); return d.length>=12?d:(d?'55'+d:''); };
 
-let db=null, clientes=[], pedidos=[], precos={};
+let db=null, clientes=[], pedidos=[], precos={}, contas=[];
 const statusEl=document.getElementById('status');
 const say=(t)=>{statusEl.textContent=t;statusEl.hidden=!t;};
 
@@ -290,7 +290,6 @@ const SBDB={
   doc(path){const [col,id]=path.split('/');return docRef(col,id);},
   collection(col){return {doc:(id)=>docRef(col,id||crypto.randomUUID()),onSnapshot(cb){subs[col]=cb;refresh(col);return()=>{delete subs[col];};}};}
 };
-let contas=[];
 async function startData(){
   db=SBDB; say('Carregando seus dados…');
   const {data:ok}=await sb.rpc('is_admin');
