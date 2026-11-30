@@ -24,4 +24,4 @@ jobs:
           git config user.name "bem-me-quero-bot"
           git config user.email "bot@bemmequero.local"
           git add img/ts
-          git diff --cached --quiet || (git commit -m "Fotos do fornecedor atualizadas" && git push)
+          git diff --cached --quiet || (git commit -m "Fotos do fornecedor atualizadas" && git pull --rebase && git push)
