@@ -1,5 +1,7 @@
 [build]
   publish = "."
+  # Não publica de novo quando só mudam arquivos internos (economiza créditos)
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':!marketing' ':!scripts' ':!.github' ':!README.md'"
 
 [[headers]]
   for = "/painel/*"
