@@ -37,7 +37,7 @@ def logo(img, d, y, s=1.0, cor=INK):
     d.text((x0 + lw + gap, y + L.height / 2), 'Bem me Quero', font=f, fill=cor, anchor='lm')
 
 def rodape(d, y=1800, cor=MUT):
-    centro(d, y, 'bemmequero-loja.netlify.app', sans(30, 'Medium'), cor)
+    centro(d, y, 'flavia386.github.io/bem-me-quero', sans(30, 'Medium'), cor)
     centro(d, y + 44, 'WhatsApp (47) 99693-1378', sans(28), cor)
 
 def selo(d, xy, txt, f, bg=INK, fg=BG, pad=(34, 16)):
