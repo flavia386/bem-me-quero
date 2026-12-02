@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
 <title>Bem me Quero</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,600;1,700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
@@ -271,6 +272,10 @@ function shirt(m,col,ver){
   return `<svg viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="186" rx="62" ry="6" fill="rgba(0,0,0,.08)"/><path d="M62 28 82 20Q100 34 118 20L138 28 174 58 154 84 140 74V178H60V74L46 84 26 58Z" fill="${f}" stroke="rgba(0,0,0,.14)" stroke-width="2" stroke-linejoin="round"/><path d="M82 20Q100 34 118 20" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="3"/><path d="M120 74V178H140V74Z" fill="rgba(0,0,0,.05)"/>${motif(m,col,ver)}</svg>`;
 }
 
+// Fotos grandes: na Netlify passam pelo proxy /fotos; em outra hospedagem vão direto
+const PROXY = /netlify\.app$/.test(location.hostname);
+const FOTOS_DIRETO = 'https://www.tshirteria.com/media/uploads/';
+document.addEventListener('error', e => { const t=e.target; if(t.tagName==='IMG' && t.dataset.fb && !t.src.endsWith(t.dataset.fb)){ t.src=t.dataset.fb; } }, true);
 // catálogo unificado: {id,n,cat[],d,v:[{c,img[]}], prices:{ver:price|null}, ill:{m,cols}}
 let P = [];
 const natal = NATAL.map(p=>({id:'natal-'+p[0].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-'),n:p[0],cat:['natal'],d:'Estampa de Natal e fé, com versões para a família.',ill:{m:p[1]},v:p[2].map(c=>({c:COLORS[c][0],key:c})),prices:p[3]}));
@@ -291,7 +296,7 @@ const priceOf = (p,ver) => { const v=p.prices[ver]; return (typeof v==='number' 
 function picHTML(p,s){
   if(p.ill) return `<div class="pic ill">${shirt(p.ill.m,p.v[s.vi].key,s.ver)}</div>`;
   const imgs=imgsOf(p,s.vi,s.ver), i=s.pi%imgs.length;
-  return `<div class="pic"><img src="${esc(imgs[i])}" alt="${esc(p.n+' '+p.v[s.vi].c)}" loading="lazy">${imgs.length>1?`<button class="nav p" data-nav="-1" aria-label="Foto anterior">‹</button><button class="nav n" data-nav="1" aria-label="Próxima foto">›</button><div class="dots">${imgs.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>`:''}</div>`;
+  return `<div class="pic"><img src="${esc(imgs[i])}"${p.id.startsWith('ts-')?` data-fb="img/ts/${esc(p.id.slice(3))}.jpg"`:''} alt="${esc(p.n+' '+p.v[s.vi].c)}" loading="lazy">${imgs.length>1?`<button class="nav p" data-nav="-1" aria-label="Foto anterior">‹</button><button class="nav n" data-nav="1" aria-label="Próxima foto">›</button><div class="dots">${imgs.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>`:''}</div>`;
 }
 function cardHTML(p){
   const vers = Object.keys(p.prices);
@@ -407,7 +412,7 @@ Promise.all([fetch('products.json').then(r=>r.json()), live]).then(([data,rows])
   try{cart=JSON.parse(localStorage.getItem('bmq-cart2')||'[]').filter(x=>{const p=byId(x.id);return p&&p.v[x.vi]&&(x.ver in p.prices);});}catch(e){cart=[];}
   render(); drawCart();
   fetch('data/detalhes.json').then(r=>r.ok?r.json():null).then(det=>{ if(!det) return; let n=0;
-    for(const p of P){ if(!p.id.startsWith('ts-')) continue; const d=det[p.id.slice(3)]; if(Array.isArray(d)&&d.length){ p.v=d; n++; } }
+    for(const p of P){ if(!p.id.startsWith('ts-')) continue; const d=det[p.id.slice(3)]; if(Array.isArray(d)&&d.length){ if(!PROXY) for(const v of d) v.img=v.img.map(u=>u.startsWith('fotos/')?FOTOS_DIRETO+u.slice(6):u); p.v=d; n++; } }
     if(n){ cart=cart.filter(x=>{const p=byId(x.id);return p&&p.v[x.vi];}); render(); drawCart(); } }).catch(()=>{});
   document.getElementById('more').addEventListener('click',()=>{lim+=48;render();});
 }).catch(()=>{document.getElementById('sub').textContent='Não foi possível carregar o catálogo. Atualize a página.';});
