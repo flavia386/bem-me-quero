@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   workflow_run:
-    workflows: ["Baixar fotos do fornecedor", "Atualizar cores e fotos grandes", "Fotos para divulgação"]
+    workflows: ["Baixar fotos do fornecedor", "Detalhes dos produtos (cores e fotos grandes)", "Fotos para divulgação"]
     types: [completed]
 permissions:
   contents: write
