@@ -1,0 +1,23 @@
+name: Fotos para divulgação
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/marketing.txt]
+permissions:
+  contents: write
+concurrency: marketing
+jobs:
+  baixar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/baixar_marketing.py
+      - run: |
+          git config user.name "bem-me-quero-bot"
+          git config user.email "bot@bemmequero.local"
+          git add marketing/src
+          git diff --cached --quiet || (git commit -m "Fotos para divulgação" && git pull --rebase && git push)
