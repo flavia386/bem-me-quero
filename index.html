@@ -310,7 +310,7 @@ function cardHTML(p){
    ${pr?`<div class="price">${brl(pr)}${vers.length>1&&prices.length>1?` <small>a partir de ${brl(Math.min(...prices))}</small>`:''}</div>`:`<div class="consult">Preço sob consulta</div>`}
    ${vers.length>1?`<select data-k="ver" aria-label="Versão">${vers.map(v=>`<option value="${v}" ${v===s.ver?'selected':''}>${VER[v]}</option>`).join('')}</select>`:''}
    ${p.v.length>1?`<select data-k="vi" aria-label="Cor">${p.v.map((v,k)=>`<option value="${k}" ${k===s.vi?'selected':''}>${esc(v.c)}</option>`).join('')}</select><span class="ncolors">${p.v.length} cores</span>`:`<span class="tag">${esc(p.v[0].c)}</span>`}
-   <select data-k="size" aria-label="Tamanho">${(p.sz||SIZES[s.ver]).map(z=>`<option>${z}</option>`).join('')}</select>
+   <select data-k="size" aria-label="Tamanho">${(p.v[s.vi].sz||p.sz||SIZES[s.ver]).map(z=>`<option>${z}</option>`).join('')}</select>
    <button class="add">Adicionar à sacola</button>
   </article>`;
 }
@@ -411,9 +411,19 @@ Promise.all([fetch('products.json').then(r=>r.json()), live]).then(([data,rows])
   P = data.map(p=>({id:p.id,n:p.n,cat:[p.cat],d:p.d,v:p.v,sz:Array.isArray(p.sizes)?p.sizes:null,prices:(p.prices&&typeof p.prices==='object')?p.prices:{un:p.price},t:p.cat==='natal'?['natal','tshirt']:[TIPO_OF[p.cat]||'tshirt'].concat(/bordad/i.test(p.n)?['bordada']:[]).concat(/natal|christmas|jesus|papai noel/i.test(p.n)?['natal']:[]),g:(p.prices&&typeof p.prices==='object')?Object.keys(p.prices):[p.cat==='masculino'?'masc':'fem']}));
   try{cart=JSON.parse(localStorage.getItem('bmq-cart2')||'[]').filter(x=>{const p=byId(x.id);return p&&p.v[x.vi]&&(x.ver in p.prices);});}catch(e){cart=[];}
   render(); drawCart();
-  fetch('data/detalhes.json').then(r=>r.ok?r.json():null).then(det=>{ if(!det) return; let n=0;
-    for(const p of P){ if(!p.id.startsWith('ts-')) continue; const d=det[p.id.slice(3)]; if(Array.isArray(d)&&d.length){ if(!PROXY) for(const v of d) v.img=v.img.map(u=>u.startsWith('fotos/')?FOTOS_DIRETO+u.slice(6):u); p.v=d; n++; } }
-    if(n){ cart=cart.filter(x=>{const p=byId(x.id);return p&&p.v[x.vi];}); render(); drawCart(); } }).catch(()=>{});
+  const getJ=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
+  Promise.all([getJ('data/detalhes.json'), getJ('data/estoque.json')]).then(([det,est])=>{ let n=0;
+    if(det) for(const p of P){ if(!p.id.startsWith('ts-')) continue; const d=det[p.id.slice(3)]; if(Array.isArray(d)&&d.length){ if(!PROXY) for(const v of d) v.img=v.img.map(u=>u.startsWith('fotos/')?FOTOS_DIRETO+u.slice(6):u); p.v=d; n++; } }
+    // Estoque do fornecedor: só mostra cores e tamanhos disponíveis
+    if(est&&est.p){ const nk=t=>norm(String(t)).replace(/\s+\d{2,}$/,'').replace(/\s+/g,' ').trim(); const fora=new Set();
+      for(const p of P){ if(!p.id.startsWith('ts-')) continue; const e=est.p[p.id.slice(3)]; if(!e) continue;
+        if(Array.isArray(e['*'])){ if(!e['*'].length){ fora.add(p.id); continue; } p.sz=e['*']; continue; }
+        const m={}; for(const k in e) m[nk(k)]=e[k];
+        const vs=[]; for(const v of p.v){ const t=m[nk(v.c)]; if(t===undefined){ vs.push(v); continue; } if(t.length){ v.sz=t; vs.push(v); } }
+        if(!vs.length) fora.add(p.id); else p.v=vs; n++; }
+      if(fora.size){ P=P.filter(p=>!fora.has(p.id)); }
+      for(const id in sel){ const p=byId(id); if(!p||sel[id].vi>=p.v.length) delete sel[id]; } }
+    if(n){ cart=cart.filter(x=>{const p=byId(x.id);return p&&p.v[x.vi];}); render(); drawCart(); } });
   document.getElementById('more').addEventListener('click',()=>{lim+=48;render();});
 }).catch(()=>{document.getElementById('sub').textContent='Não foi possível carregar o catálogo. Atualize a página.';});
 }
