@@ -50,7 +50,7 @@ textarea{min-height:110px;resize:vertical}
 .row .amt{text-align:right;font-weight:800;white-space:nowrap}
 .row .acts{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .st{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:2px 10px;margin-top:4px}
-.st.pago{background:var(--okbg);color:var(--ok)}.st.pendente{background:var(--duebg);color:var(--due)}.st.parcial{background:var(--partbg);color:var(--part)}
+.st.pago{background:var(--okbg);color:var(--ok)}.st.pendente{background:var(--duebg);color:var(--due)}.st.parcial{background:var(--partbg);color:var(--part)}.st.chegou{background:#e8f0fb;color:#2f5d9a}.st.caminho{background:#f3eee9;color:#7a6457}.obsp{background:#fbf7f3;border-left:3px solid #d9a08f;padding:6px 10px;border-radius:6px;white-space:pre-wrap}
 .empty{padding:28px;text-align:center;color:var(--mut);background:var(--soft);border-radius:16px}
 .msg{padding:12px 16px;border-radius:12px;background:var(--partbg);color:#6b4510;margin:10px 0}
 .msg[hidden]{display:none}
@@ -134,9 +134,9 @@ function pedidoRow(p){
   const st=stOf(p), falta=Math.max(0,num(p.total)-num(p.pago)), c=clientes.find(x=>x.id===p.cliente);
   const wa = c && waNum(c.whats) && falta>0 ? `https://wa.me/${waNum(c.whats)}?text=${encodeURIComponent(`Oi, ${c.nome.split(' ')[0]}! Tudo bem? Passando para lembrar do seu pedido de ${fmtDate(p.data)} na Bem me Quero. Ficou em aberto ${brl(falta)}. Qualquer dúvida, me chama 💕`)}` : '';
   return `<div class="row">
-    <div><h3>${esc(cliName(p.cliente))}</h3><p>${esc(fmtDate(p.data))}${p.forma?' · '+esc(p.forma):''}${p.venc&&st!=='pago'?' · vence '+esc(fmtDate(p.venc)):''}</p><p>${esc(p.itens)}</p><span class="st ${st}">${stLabel[st]}</span>${p.origem==='site'?' <span class="st parcial">Pedido pelo site</span>':''}</div>
+    <div><h3>${esc(cliName(p.cliente))}</h3><p>${esc(fmtDate(p.data))}${p.forma?' · '+esc(p.forma):''}${p.venc&&st!=='pago'?' · vence '+esc(fmtDate(p.venc)):''}</p><p>${esc(p.itens)}</p><span class="st ${st}">${stLabel[st]}</span> ${p.chegou?`<span class="st chegou">Chegou ${esc(fmtDate(p.chegou).slice(0,5))}</span>`:'<span class="st caminho">Aguardando chegar</span>'}${p.origem==='site'?' <span class="st parcial">Pedido pelo site</span>':''}${p.obs?`<p class="obsp">${esc(p.obs)}</p>`:''}</div>
     <div class="amt">${brl(p.total)}${st!=='pago'?`<p>falta ${brl(falta)}</p>`:''}</div>
-    <div class="acts">${st!=='pago'?`<button class="btn sm okb" data-act="quitar" data-id="${esc(p.id)}">Marcar como pago</button><button class="btn sm ghost" data-act="pagar" data-id="${esc(p.id)}">Registrar pagamento</button>`:''}<button class="btn sm ghost" data-act="editP" data-id="${esc(p.id)}">Editar</button>${wa?`<a class="btn sm ghost" style="display:inline-flex;align-items:center;text-decoration:none" href="${wa}" target="_blank" rel="noopener">Cobrar no WhatsApp</a>`:''}</div>
+    <div class="acts">${st!=='pago'?`<button class="btn sm okb" data-act="quitar" data-id="${esc(p.id)}">Marcar como pago</button><button class="btn sm ghost" data-act="pagar" data-id="${esc(p.id)}">Registrar pagamento</button>`:''}${p.chegou?'':`<button class="btn sm ghost" data-act="chegou" data-id="${esc(p.id)}">Chegou hoje</button>`}<button class="btn sm ghost" data-act="editP" data-id="${esc(p.id)}">Editar / observação</button>${wa?`<a class="btn sm ghost" style="display:inline-flex;align-items:center;text-decoration:none" href="${wa}" target="_blank" rel="noopener">Cobrar no WhatsApp</a>`:''}</div>
   </div>`;
 }
 function rResumo(){
@@ -157,10 +157,10 @@ function rResumo(){
 }
 function rPedidos(){
   let list=pedidos.slice().sort((a,b)=>(b.data||'').localeCompare(a.data||''));
-  if(pf!=='todos') list=list.filter(p=>pf==='aberto'?stOf(p)!=='pago':stOf(p)==='pago');
+  if(pf!=='todos') list=list.filter(p=>pf==='aberto'?stOf(p)!=='pago':pf==='pago'?stOf(p)==='pago':pf==='chegou'?!!p.chegou:!p.chegou);
   if(pq) list=list.filter(p=>norm(cliName(p.cliente)+' '+p.itens).includes(pq));
   const el=document.getElementById('v-pedidos');
-  if(!el.dataset.built){el.dataset.built=1;el.innerHTML=`<h1>Pedidos</h1><div class="bar"><button class="btn" data-act="newP">Novo pedido</button>${['todos','aberto','pago'].map(k=>`<button class="chip" data-pf="${k}">${{todos:'Todos',aberto:'Em aberto',pago:'Pagos'}[k]}</button>`).join('')}<input class="search" id="pq" type="search" placeholder="Buscar cliente ou peça" aria-label="Buscar pedidos"></div><div class="list" id="plist"></div>`;
+  if(!el.dataset.built){el.dataset.built=1;el.innerHTML=`<h1>Pedidos</h1><div class="bar"><button class="btn" data-act="newP">Novo pedido</button>${['todos','aberto','pago','caminho','chegou'].map(k=>`<button class="chip" data-pf="${k}">${{todos:'Todos',aberto:'Em aberto',pago:'Pagos',caminho:'Aguardando chegar',chegou:'Chegaram'}[k]}</button>`).join('')}<input class="search" id="pq" type="search" placeholder="Buscar cliente ou peça" aria-label="Buscar pedidos"></div><div class="list" id="plist"></div>`;
     document.getElementById('pq').addEventListener('input',e=>{pq=norm(e.target.value);rPedidos();});}
   el.querySelectorAll('[data-pf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pf===pf));
   document.getElementById('plist').innerHTML = list.length?list.map(pedidoRow).join(''):'<div class="empty">Nenhum pedido aqui ainda.</div>';
@@ -244,7 +244,9 @@ function pedForm(p={},preCli=''){
    <label>Peças <span class="hint">Pode colar aqui a mensagem do pedido que chegou pelo WhatsApp.</span><textarea name="itens" id="itens" required>${esc(p.itens)}</textarea></label>
    <div class="two"><label>Total do pedido<input name="total" id="tot" inputmode="decimal" required placeholder="0,00" value="${p.total?String(p.total).replace('.',','):''}"></label><label>Já pago<input name="pago" inputmode="decimal" placeholder="0,00" value="${p.pago?String(p.pago).replace('.',','):''}"></label></div>
    <div class="two"><label>Data do pedido<input type="date" name="data" required value="${esc(p.data||today())}"></label><label>Vencimento<input type="date" name="venc" value="${esc(p.venc)}"></label></div>
-   <label>Forma de pagamento<select name="forma">${['','Pix','Dinheiro','Cartão de crédito','Cartão de débito','Fiado / a prazo'].map(f=>`<option ${f===(p.forma||'')?'selected':''}>${f}</option>`).join('')}</select></label>${foot(p.id?'pedidos/'+p.id:'')}`,
+   <label>Forma de pagamento<select name="forma">${['','Pix','Dinheiro','Cartão de crédito','Cartão de débito','Fiado / a prazo'].map(f=>`<option ${f===(p.forma||'')?'selected':''}>${f}</option>`).join('')}</select></label>
+   <label>Chegou em <span class="hint">Deixe em branco enquanto a peça não chegar.</span><input type="date" name="chegou" value="${esc(p.chegou)}"></label>
+   <label>Observações<textarea name="obs" placeholder="Ex.: chegou 09/12, faltou a regata preta, entregar na sexta…">${esc(p.obs)}</textarea></label>${foot(p.id?'pedidos/'+p.id:'')}`,
    async d=>{d.total=num(d.total);d.pago=num(d.pago);const ref=p.id?db.doc('pedidos/'+p.id):db.collection('pedidos').doc();
      const was=p.id?stOf(p):'pendente'; const pags=Array.isArray(p.pagamentos)?p.pagamentos.slice():[]; const diff=d.pago-num(p.pago); if(diff) pags.push({v:diff,data:today()});
      const body={...d,pagamentos:pags,pagoEm:p.pagoEm||''}; if(stOf(body)==='pago'&&was!=='pago') body.pagoEm=today(); await ref.set(body);});
@@ -271,6 +273,7 @@ document.addEventListener('click',async e=>{
   if(a==='newP') pedForm({},b.dataset.cli||'');
   if(a==='editP'&&p) pedForm(p);
   if(a==='pagar'&&p) pagarForm(p);
+  if(a==='chegou'&&p){ try{await db.doc('pedidos/'+p.id).update({chegou:today()});}catch(err){say('Não foi possível salvar.');} }
   if(a==='quitar'&&p){ try{await db.doc('pedidos/'+p.id).update({pago:num(p.total),pagoEm:today(),pagamentos:[...(Array.isArray(p.pagamentos)?p.pagamentos:[]),{v:num(p.total)-num(p.pago),data:today()}]});}catch(err){say('Não foi possível marcar como pago.');} }
   if(a==='verCli'&&c){ pq=norm(c.nome); pf='todos'; location.hash='#pedidos'; setTimeout(()=>{const i=document.getElementById('pq'); if(i){i.value=c.nome;} rPedidos();},0); }
 });
@@ -284,11 +287,11 @@ const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZ
 const sb = window.supabase.createClient(SB_URL, SB_KEY);
 const MAP = {
   clientes:{table:'clientes',f:{nome:'nome',whats:'whats',cidade:'cidade',end:'endereco',tam:'tamanho',aniv:'aniversario',obs:'obs',criado:'criado_em',origem:'origem'}},
-  pedidos:{table:'pedidos',f:{cliente:'cliente_id',itens:'itens',total:'total',pago:'pago',pagamentos:'pagamentos',pagoEm:'pago_em',data:'data',venc:'vencimento',forma:'forma',obs:'obs',origem:'origem'}},
+  pedidos:{table:'pedidos',f:{cliente:'cliente_id',itens:'itens',total:'total',pago:'pago',pagamentos:'pagamentos',pagoEm:'pago_em',data:'data',venc:'vencimento',forma:'forma',obs:'obs',origem:'origem',chegou:'chegou_em'}},
   precos:{table:'produtos',f:{price:'preco'}},
   contas:{table:'contas',f:{descricao:'descricao',tipo:'tipo',valor:'valor',pago:'pago',pagamentos:'pagamentos',data:'data',obs:'obs'}}
 };
-const DATES=new Set(['pago_em','vencimento','data','criado_em']);
+const DATES=new Set(['pago_em','vencimento','data','criado_em','chegou_em']);
 const toRow=(col,o)=>{const r={},f=MAP[col].f;for(const k in o){if(f[k]){let v=o[k];if(DATES.has(f[k])&&!v)v=null;r[f[k]]=v;}}return r;};
 const fromRow=(col,r)=>{const o={},f=MAP[col].f;for(const k in f){let v=r[f[k]];if(v===null||v===undefined)v=(k==='pagamentos'?[]:'');if(f[k]==='criado_em'&&v)v=String(v).slice(0,10);o[k]=v;}return o;};
 const subs={};
