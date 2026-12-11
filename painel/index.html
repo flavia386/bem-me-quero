@@ -145,11 +145,15 @@ function rResumo(){
   const recebMes=pedidos.reduce((s,p)=>s+(Array.isArray(p.pagamentos)?p.pagamentos:[]).filter(x=>String(x.data||'').slice(0,7)===mes).reduce((a,x)=>a+num(x.v),0),0);
   const vendMes=pedidos.filter(p=>(p.data||'').slice(0,7)===mes).reduce((s,p)=>s+num(p.total),0);
   const dev=clientes.map(c=>({c,s:saldoCli(c.id)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
+  const deve=contas.filter(c=>(c.tipo||'divida')==='divida').reduce((s,c)=>s+Math.max(0,num(c.valor)-num(c.pago)),0);
+  const sobra=aberto-deve;
   document.getElementById('v-resumo').innerHTML = `<h1>Quem deve, quem pagou</h1>
-   <div class="kpis"><div class="kpi due"><b>${brl(aberto)}</b><span>a receber, ${dev.length} ${dev.length===1?'cliente':'clientes'}</span></div>
+   <div class="kpis"><div class="kpi due"><b>${brl(aberto)}</b><span>a receber (todos os meses), ${dev.length} ${dev.length===1?'cliente':'clientes'}</span></div>
    <div class="kpi ok"><b>${brl(recebMes)}</b><span>recebido neste mês</span></div>
    <div class="kpi"><b>${brl(vendMes)}</b><span>vendido neste mês</span></div>
    <div class="kpi"><b>${clientes.length}</b><span>clientes cadastrados</span></div></div>
+   <div class="kpis" style="margin-top:12px"><div class="kpi"><b>${brl(deve)}</b><span>devo ao Leandro (falta devolver)</span></div>
+   <div class="kpi ${sobra>=0?'ok':'due'}"><b>${brl(sobra)}</b><span>sobra quando receber tudo e pagar o Leandro</span></div></div>
    <div class="bar"><button class="btn" data-act="newP">Novo pedido</button><button class="btn ghost" data-act="newC">Nova cliente</button></div>
    ${contas.length?`<h2>Contas da loja</h2><div class="list">${contas.map(c=>{const falta=Math.max(0,num(c.valor)-num(c.pago));return `<div class="row"><div><h3>${esc(c.descricao)}</h3><p>${esc(c.obs)}</p><span class="st ${falta>0?'pendente':'pago'}">${falta>0?'Falta devolver '+brl(falta):'Quitado'}</span></div><div class="amt">${brl(c.valor)}<p>devolvido ${brl(c.pago)}</p></div>${falta>0?`<div class="acts"><button class="btn sm" data-act="pagarConta" data-id="${esc(c.id)}">Registrar devolução</button></div>`:''}</div>`;}).join('')}</div>`:''}
    <h2>Pagamentos em aberto</h2>
