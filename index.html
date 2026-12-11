@@ -282,13 +282,14 @@ document.addEventListener('error', e => { const t=e.target; if(t.tagName==='IMG'
 let P = [];
 const natal = NATAL.map(p=>({id:'natal-'+p[0].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-'),n:p[0],cat:['natal'],d:'Estampa de Natal e fé, com versões para a família.',ill:{m:p[1]},v:p[2].map(c=>({c:COLORS[c][0],key:c})),prices:p[3]}));
 
-let gen='todos', tipo='todos', q='';
+let gen='todos', tipo='todos', q='', kid='todos';
 const sel = {};
 const fl = document.getElementById('filters'), grid = document.getElementById('grid');
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-fl.innerHTML = `<div class="frow" role="group" aria-label="Para quem"><span class="flab">Para quem</span>${GENS.map(([k,l])=>`<button class="chip" data-gen="${k}" aria-pressed="${k===gen}">${l}</button>`).join('')}</div><div class="frow" role="group" aria-label="Tipo de peça"><span class="flab">Peça</span>${TIPOS.map(([k,l])=>`<button class="chip" data-tipo="${k}" aria-pressed="${k===tipo}">${l}</button>`).join('')}</div><input class="search" id="q" type="search" placeholder="Buscar peça ou cor" aria-label="Buscar peça ou cor">`;
-fl.addEventListener('click',e=>{const b=e.target.closest('[data-gen],[data-tipo]');if(!b)return;
-  if(b.dataset.gen){gen=b.dataset.gen;fl.querySelectorAll('[data-gen]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+fl.innerHTML = `<div class="frow" role="group" aria-label="Para quem"><span class="flab">Para quem</span>${GENS.map(([k,l])=>`<button class="chip" data-gen="${k}" aria-pressed="${k===gen}">${l}</button>`).join('')}</div><div class="frow" role="group" aria-label="Infantil" id="kidrow" hidden><span class="flab">Infantil</span>${[['todos','Todos'],['menina','Menina'],['menino','Menino']].map(([k,l])=>`<button class="chip" data-kid="${k}" aria-pressed="${k===kid}">${l}</button>`).join('')}</div><div class="frow" role="group" aria-label="Tipo de peça"><span class="flab">Peça</span>${TIPOS.map(([k,l])=>`<button class="chip" data-tipo="${k}" aria-pressed="${k===tipo}">${l}</button>`).join('')}</div><input class="search" id="q" type="search" placeholder="Buscar peça ou cor" aria-label="Buscar peça ou cor">`;
+fl.addEventListener('click',e=>{const b=e.target.closest('[data-gen],[data-tipo],[data-kid]');if(!b)return;
+  if(b.dataset.kid){kid=b.dataset.kid;fl.querySelectorAll('[data-kid]').forEach(x=>x.setAttribute('aria-pressed',x===b));}
+  else if(b.dataset.gen){document.getElementById('kidrow').hidden=b.dataset.gen!=='inf'; if(b.dataset.gen!=='inf'){kid='todos';fl.querySelectorAll('[data-kid]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.kid==='todos'));}gen=b.dataset.gen;fl.querySelectorAll('[data-gen]').forEach(x=>x.setAttribute('aria-pressed',x===b));
     if(gen!=='todos') for(const p of P){ if(p.prices[gen]!==undefined){ (sel[p.id] ||= {ver:gen,vi:0,pi:0}).ver=gen; } }}
   else {tipo=b.dataset.tipo;fl.querySelectorAll('[data-tipo]').forEach(x=>x.setAttribute('aria-pressed',x===b));}
   lim=48; render();});
@@ -317,7 +318,7 @@ function cardHTML(p){
   </article>`;
 }
 function render(){
-  const list = P.filter(p=>(gen==='todos'||p.g.includes(gen)) && (tipo==='todos'||p.t.includes(tipo)) && (!q || norm(p.n+' '+p.v.map(v=>v.c).join(' ')).includes(q)));
+  const list = P.filter(p=>(gen==='todos'||p.g.includes(gen)) && (gen!=='inf'||kid==='todos'||(p.k||[]).includes(kid)) && (tipo==='todos'||p.t.includes(tipo)) && (!q || norm(p.n+' '+p.v.map(v=>v.c).join(' ')).includes(q)));
   grid.innerHTML = list.length ? list.slice(0,lim).map(cardHTML).join('') : `<p class="empty">Nenhuma peça encontrada.</p>`;
   const mb=document.getElementById('more'); if(mb){ const rest=list.length-lim; mb.hidden=rest<=0; mb.textContent=`Ver mais peças (${rest} restantes)`; }
   document.getElementById('sub').textContent = `${list.length} ${list.length===1?'modelo':'modelos'}${tipo==='todos'&&gen==='todos'&&!q?' na loja':' encontrados'}.`;
@@ -411,6 +412,12 @@ Promise.all([fetch('products.json').then(r=>r.json()), live]).then(([data,rows])
     data=extra.concat(data); }
 
   P = data.map(p=>({id:p.id,n:p.n,cat:[p.cat],d:p.d,v:p.v,sz:Array.isArray(p.sizes)?p.sizes:null,prices:(p.prices&&typeof p.prices==='object')?p.prices:{un:p.price},t:p.cat==='natal'?['natal','tshirt']:[TIPO_OF[p.cat]||'tshirt'].concat(/bordad/i.test(p.n)?['bordada']:[]).concat(/natal|christmas|jesus|papai noel/i.test(p.n)?['natal']:[]),g:(p.prices&&typeof p.prices==='object')?Object.keys(p.prices):[p.cat==='masculino'?'masc':'fem']}));
+  // Tipo pela descrição do nome (regatas, croppeds, vestidos e bermudas masculinas e infantis)
+  const TIPO_NOME=[[/\bregata/i,'regata'],[/\bcropped/i,'cropped'],[/\bvestido/i,'vestido'],[/\b(bermuda|cal[cç]a|short)/i,'calca']];
+  const MENINA=/(menina|girl|princes|bailarina|unic[oó]rnio|borboleta|la[cç]inho|\bla[cç]o|ursinha|gatinha|filha\b|flor|morang|strawberry|cora[cç][aã]o|pink|rosa|onçinha|oncinha|fashion|influencer|butterfly)/i;
+  const MENINO=/(menino|\bboy|filh[aã]o|filho\b|superfilho|dino|saurus|carro|kombi|futebol|skate|armadura|escudo|guerreiro|her[oó]i|bigode|hamb[uú]rg|game|rob[oô])/i;
+  for(const p of P){ for(const [re,t] of TIPO_NOME){ if(re.test(p.n)){ if(p.t[0]==='tshirt') p.t[0]=t; else if(!p.t.includes(t)) p.t.push(t); break; } }
+    if(p.g.includes('inf')){ const a=MENINA.test(p.n), o=MENINO.test(p.n); p.k = a&&!o?['menina']:o&&!a?['menino']:['menina','menino']; } }
   // Verão sempre em destaque: peças de verão primeiro, mantendo a ordem dentro de cada grupo
   P.forEach(p=>{ if(isVerao(p)) p.t.push('verao'); });
   P = P.filter(p=>p.t.includes('verao')).concat(P.filter(p=>!p.t.includes('verao')));
