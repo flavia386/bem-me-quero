@@ -205,7 +205,9 @@ const COLORS = {vermelho:['Vermelho','#cf3b2c'],off:['Off white','#f2ebdf'],bran
 const VER = {fem:'T-shirt feminina',masc:'Camiseta masculina',inf:'Infantil',un:''};
 const SIZES = {fem:['P','M','G','GG'],masc:['P','M','G','GG'],inf:['2','4','6','8','10','12'],un:['P','M','G','GG']};
 const GENS = [['todos','Todos'],['fem','Feminino'],['masc','Masculino'],['inf','Infantil']];
-const TIPOS = [['todos','Tudo'],['tshirt','T-shirts'],['bordada','Bordadas'],['cropped','Cropped'],['regata','Regatas'],['vestido','Vestidos'],['calca','Calças e bermudas'],['fitness','Fitness'],['acessorio','Acessórios'],['natal','Natal e Fé']];
+const VERAO_RE = /(praia|beach|summer|ver[aã]o|\bsol\b|sunny|sunset|tropical|lim[aã]o|limone|lemon|limoncello|amalfi|positano|italian|italy|dolce vita|sardin|lagosta|carangue|crab|concha|tartaruga|\bmar\b|mare\b|ocean|\bsea\b|surf|coco|coconut|palm|tucano|arara|hava[ií]|hawaii|oahu|trancoso|ibiza|vacay|vacation|f[eé]rias|abacaxi|banana|melancia|sorvete|ice cream|gelato|morango|strawberry|cereja|cherry|caipirinha|drink|spritz|girassol|coastal|island|costa del sol|bahia|rio\b|brasil|vitamin|peixe|fish|salmon|frutas|papaya|mam[aã]o)/i;
+const isVerao = p => /^(regatas|vestidos)$/.test(p.cat[0]) || VERAO_RE.test(p.n);
+const TIPOS = [['todos','Tudo'],['verao','☀️ Verão'],['tshirt','T-shirts'],['bordada','Bordadas'],['cropped','Cropped'],['regata','Regatas'],['vestido','Vestidos'],['calca','Calças e bermudas'],['fitness','Fitness'],['acessorio','Acessórios'],['natal','Natal e Fé']];
 const TIPO_OF = {estampadas:'tshirt',lisas:'tshirt',masculino:'tshirt',infantil:'tshirt',bordadas:'bordada',cropped:'cropped',regatas:'regata',vestidos:'vestido',natal:'natal',calcas:'calca',acessorios:'acessorio',fitness:'fitness'};
 let lim=48;
 const NATAL = [
@@ -409,6 +411,9 @@ Promise.all([fetch('products.json').then(r=>r.json()), live]).then(([data,rows])
     data=extra.concat(data); }
 
   P = data.map(p=>({id:p.id,n:p.n,cat:[p.cat],d:p.d,v:p.v,sz:Array.isArray(p.sizes)?p.sizes:null,prices:(p.prices&&typeof p.prices==='object')?p.prices:{un:p.price},t:p.cat==='natal'?['natal','tshirt']:[TIPO_OF[p.cat]||'tshirt'].concat(/bordad/i.test(p.n)?['bordada']:[]).concat(/natal|christmas|jesus|papai noel/i.test(p.n)?['natal']:[]),g:(p.prices&&typeof p.prices==='object')?Object.keys(p.prices):[p.cat==='masculino'?'masc':'fem']}));
+  // Verão sempre em destaque: peças de verão primeiro, mantendo a ordem dentro de cada grupo
+  P.forEach(p=>{ if(isVerao(p)) p.t.push('verao'); });
+  P = P.filter(p=>p.t.includes('verao')).concat(P.filter(p=>!p.t.includes('verao')));
   try{cart=JSON.parse(localStorage.getItem('bmq-cart2')||'[]').filter(x=>{const p=byId(x.id);return p&&p.v[x.vi]&&(x.ver in p.prices);});}catch(e){cart=[];}
   render(); drawCart();
   const getJ=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
