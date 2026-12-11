@@ -321,7 +321,7 @@ function render(){
   const list = P.filter(p=>(gen==='todos'||p.g.includes(gen)) && (gen!=='inf'||kid==='todos'||(p.k||[]).includes(kid)) && (tipo==='todos'||p.t.includes(tipo)) && (!q || norm(p.n+' '+p.v.map(v=>v.c).join(' ')).includes(q)));
   grid.innerHTML = list.length ? list.slice(0,lim).map(cardHTML).join('') : `<p class="empty">Nenhuma peça encontrada.</p>`;
   const mb=document.getElementById('more'); if(mb){ const rest=list.length-lim; mb.hidden=rest<=0; mb.textContent=`Ver mais peças (${rest} restantes)`; }
-  document.getElementById('sub').textContent = `${list.length} ${list.length===1?'modelo':'modelos'}${tipo==='todos'&&gen==='todos'&&!q?' na loja':' encontrados'}.`;
+  document.getElementById('sub').textContent = `${list.length} ${list.length===1?'modelo':'modelos'}${tipo==='todos'&&gen==='todos'&&!q?' na loja':(list.length===1?' encontrado':' encontrados')}.`;
 }
 const byId = id => P.find(p=>p.id===id);
 const imgsOf = (p,vi,ver) => { const im=p.v[vi].img; return Array.isArray(im)?im:(im[ver]||Object.values(im)[0]||[]); };
