@@ -105,7 +105,7 @@ main[hidden],nav[hidden],[hidden]{display:none!important}
 const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const brl = n => (+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const num = s => { if(typeof s==='number') return s; const t=String(s||'').replace(/[^\d,.-]/g,''); if(!t) return 0; return +(t.includes(',')?t.replace(/\./g,'').replace(',','.'):t)||0; };
-const today = () => new Date().toISOString().slice(0,10);
+const today = () => { const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
 const fmtDate = d => d ? d.split('-').reverse().join('/') : '';
 const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const digits = s => String(s||'').replace(/\D/g,'');
@@ -136,7 +136,7 @@ function pedidoRow(p){
   return `<div class="row">
     <div><h3>${esc(cliName(p.cliente))}</h3><p>${esc(fmtDate(p.data))}${p.forma?' · '+esc(p.forma):''}${p.venc&&st!=='pago'?' · vence '+esc(fmtDate(p.venc)):''}</p><p>${esc(p.itens)}</p><span class="st ${st}">${stLabel[st]}</span> ${p.chegou?`<span class="st chegou">Chegou ${esc(fmtDate(p.chegou).slice(0,5))}</span>`:'<span class="st caminho">Aguardando chegar</span>'}${p.origem==='site'?' <span class="st parcial">Pedido pelo site</span>':''}${p.obs?`<p class="obsp">${esc(p.obs)}</p>`:''}</div>
     <div class="amt">${brl(p.total)}${st!=='pago'?`<p>falta ${brl(falta)}</p>`:''}</div>
-    <div class="acts">${st!=='pago'?`<button class="btn sm okb" data-act="quitar" data-id="${esc(p.id)}">Marcar como pago</button><button class="btn sm ghost" data-act="pagar" data-id="${esc(p.id)}">Registrar pagamento</button>`:''}${p.chegou?'':`<button class="btn sm ghost" data-act="chegou" data-id="${esc(p.id)}">Chegou hoje</button>`}<button class="btn sm ghost" data-act="editP" data-id="${esc(p.id)}">Editar / observação</button>${wa?`<a class="btn sm ghost" style="display:inline-flex;align-items:center;text-decoration:none" href="${wa}" target="_blank" rel="noopener">Cobrar no WhatsApp</a>`:''}</div>
+    <div class="acts">${st!=='pago'?`<button class="btn sm okb" data-act="quitar" data-id="${esc(p.id)}">Marcar como pago</button><button class="btn sm ghost" data-act="pagar" data-id="${esc(p.id)}">Registrar pagamento</button>`:''}${p.chegou?'':`<button class="btn sm ghost" data-act="chegou" data-id="${esc(p.id)}">Marcar chegada</button>`}<button class="btn sm ghost" data-act="editP" data-id="${esc(p.id)}">Editar / observação</button>${wa?`<a class="btn sm ghost" style="display:inline-flex;align-items:center;text-decoration:none" href="${wa}" target="_blank" rel="noopener">Cobrar no WhatsApp</a>`:''}</div>
   </div>`;
 }
 function rResumo(){
@@ -277,7 +277,8 @@ document.addEventListener('click',async e=>{
   if(a==='newP') pedForm({},b.dataset.cli||'');
   if(a==='editP'&&p) pedForm(p);
   if(a==='pagar'&&p) pagarForm(p);
-  if(a==='chegou'&&p){ try{await db.doc('pedidos/'+p.id).update({chegou:today()});}catch(err){say('Não foi possível salvar.');} }
+  if(a==='chegou'&&p){ open(`<h2>Marcar chegada</h2><p>${esc(cliName(p.cliente))}</p><label>Chegou em<input type="date" name="chegou" required max="${esc(today())}" value="${esc(today())}"></label>${foot('')}`,
+      async d=>{ await db.doc('pedidos/'+p.id).update({chegou:d.chegou}); }); }
   if(a==='quitar'&&p){ try{await db.doc('pedidos/'+p.id).update({pago:num(p.total),pagoEm:today(),pagamentos:[...(Array.isArray(p.pagamentos)?p.pagamentos:[]),{v:num(p.total)-num(p.pago),data:today()}]});}catch(err){say('Não foi possível marcar como pago.');} }
   if(a==='verCli'&&c){ pq=norm(c.nome); pf='todos'; location.hash='#pedidos'; setTimeout(()=>{const i=document.getElementById('pq'); if(i){i.value=c.nome;} rPedidos();},0); }
 });
