@@ -79,7 +79,7 @@ main[hidden],nav[hidden],[hidden]{display:none!important}
   <span class="lock">Privado: só você vê</span><button class="btn sm ghost" id="trocarSenha" type="button" hidden>Trocar senha</button><button class="btn sm ghost" id="sair" type="button" hidden>Sair</button>
 </header>
 <nav id="nav" hidden>
-  <a href="#resumo">Resumo</a><a href="#pedidos">Pedidos</a><a href="#clientes">Clientes</a><a href="#precos">Produtos</a>
+  <a href="#resumo">Resumo</a><a href="#pedidos">Pedidos</a><a href="#clientes">Clientes</a><a href="#estoque">Pronta entrega</a><a href="#precos">Produtos</a>
 </nav>
 <section id="login" hidden style="max-width:420px;margin:40px auto;padding:0 16px">
   <h1>Entrar no painel</h1>
@@ -95,6 +95,7 @@ main[hidden],nav[hidden],[hidden]{display:none!important}
   <section id="v-resumo"></section>
   <section id="v-pedidos" hidden></section>
   <section id="v-clientes" hidden></section>
+  <section id="v-estoque" hidden></section>
   <section id="v-precos" hidden></section>
 </main>
 
@@ -111,7 +112,7 @@ const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/
 const digits = s => String(s||'').replace(/\D/g,'');
 const waNum = s => { const d=digits(s); return d.length>=12?d:(d?'55'+d:''); };
 
-let db=null, clientes=[], pedidos=[], precos={}, contas=[];
+let db=null, clientes=[], pedidos=[], precos={}, contas=[], estoque=[];
 const statusEl=document.getElementById('status');
 const say=(t)=>{statusEl.textContent=t;statusEl.hidden=!t;};
 
@@ -123,12 +124,40 @@ const saldoCli = id => pedidos.filter(p=>p.cliente===id).reduce((s,p)=>s+Math.ma
 // ---------- views
 let view='resumo', pf='todos', pq='', cq='';
 function show(){
-  const h=(location.hash||'#resumo').slice(1); view=['resumo','pedidos','clientes','precos'].includes(h)?h:'resumo';
+  const h=(location.hash||'#resumo').slice(1); view=['resumo','pedidos','clientes','estoque','precos'].includes(h)?h:'resumo';
   document.querySelectorAll('nav a').forEach(a=>{ if(a.getAttribute('href')==='#'+view) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
-  ['resumo','pedidos','clientes','precos'].forEach(v=>document.getElementById('v-'+v).hidden = v!==view);
+  ['resumo','pedidos','clientes','estoque','precos'].forEach(v=>document.getElementById('v-'+v).hidden = v!==view);
   render();
 }
-function render(){ ({resumo:rResumo,pedidos:rPedidos,clientes:rClientes,precos:rPrecos})[view](); }
+function render(){ ({resumo:rResumo,pedidos:rPedidos,clientes:rClientes,estoque:rEstoque,precos:rPrecos})[view](); }
+function rEstoque(){
+  const disp=estoque.filter(x=>!x.vendida).sort((a,b)=>norm(a.peca).localeCompare(norm(b.peca))), vend=estoque.filter(x=>x.vendida).sort((a,b)=>(b.vendidaEm||'').localeCompare(a.vendidaEm||''));
+  const tot=disp.reduce((s,x)=>s+num(x.preco),0);
+  const row=x=>`<div class="row"><div><h3>${esc(x.peca)}</h3><p>${esc(x.cor)}${x.tam?' · tam. '+esc(x.tam):''}</p>${x.vendida?`<span class="st pago">Vendida${x.cliente?' para '+esc(cliName(x.cliente)):''}${x.vendidaEm?' em '+esc(fmtDate(x.vendidaEm)):''}</span>`:'<span class="st chegou">Disponível</span>'}${x.obs?`<p class="obsp">${esc(x.obs)}</p>`:''}</div><div class="amt">${brl(x.preco)}</div><div class="acts">${x.vendida?'':`<button class="btn sm okb" data-act="vender" data-id="${esc(x.id)}">Vendi</button>`}<button class="btn sm ghost" data-act="editE" data-id="${esc(x.id)}">Editar</button></div></div>`;
+  document.getElementById('v-estoque').innerHTML=`<h1>Pronta entrega</h1>
+   <div class="kpis"><div class="kpi"><b>${disp.length}</b><span>peças disponíveis</span></div><div class="kpi ok"><b>${brl(tot)}</b><span>se vender todas</span></div><div class="kpi"><b>${vend.length}</b><span>já vendidas</span></div></div>
+   <div class="bar"><button class="btn" data-act="newE">Nova peça</button></div>
+   <div class="list">${disp.length?disp.map(row).join(''):'<div class="empty">Nenhuma peça de pronta entrega.</div>'}</div>
+   ${vend.length?`<h2>Vendidas</h2><div class="list">${vend.map(row).join('')}</div>`:''}`;
+}
+function estForm(x={}){
+  open(`<h2>${x.id?'Editar peça':'Nova peça de pronta entrega'}</h2>
+   <label>Peça<input name="peca" required value="${esc(x.peca)}" placeholder="Tshirt Gola Alta"></label>
+   <div class="two"><label>Cor<input name="cor" value="${esc(x.cor)}"></label><label>Tamanho<input name="tam" value="${esc(x.tam)}" placeholder="M"></label></div>
+   <label>Preço<input name="preco" inputmode="decimal" required value="${x.preco?String(x.preco).replace('.',','):''}" placeholder="59,90"></label>
+   <label>Observações<textarea name="obs">${esc(x.obs)}</textarea></label>${foot(x.id?'estoque/'+x.id:'')}`,
+   async d=>{ d.preco=num(d.preco); const ref=x.id?db.doc('estoque/'+x.id):db.collection('estoque').doc(); await ref.set({...d,vendida:!!x.vendida,cliente:x.cliente||null,vendidaEm:x.vendidaEm||''}); });
+}
+function venderForm(x){
+  if(!clientes.length){ say('Cadastre a cliente primeiro.'); cliForm(); return; }
+  const opts=clientes.slice().sort((a,b)=>norm(a.nome).localeCompare(norm(b.nome))).map(c=>`<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join('');
+  open(`<h2>Vendi: ${esc(x.peca)}</h2><p>${esc(x.cor)}${x.tam?' · tam. '+esc(x.tam):''}</p>
+   <label>Para qual cliente?<select name="cliente" required>${opts}</select></label>
+   <div class="two"><label>Valor da venda<input name="preco" inputmode="decimal" required value="${String(num(x.preco).toFixed(2)).replace('.',',')}"></label><label>Já pagou<input name="pago" inputmode="decimal" placeholder="0,00"></label></div>${foot('')}`,
+   async d=>{ const v=num(d.preco), pg=num(d.pago);
+     await db.collection('pedidos').doc().set({cliente:d.cliente,itens:`• 1x ${x.peca} — ${x.cor}${x.tam?', tam. '+x.tam:''} (${brl(v)} · pronta entrega)`,total:v,pago:pg,pagamentos:pg?[{v:pg,data:today()}]:[],data:today(),chegou:today(),obs:'Venda de pronta entrega.',forma:''});
+     await db.doc('estoque/'+x.id).update({vendida:true,cliente:d.cliente,vendidaEm:today(),preco:v}); });
+}
 
 function pedidoRow(p){
   const st=stOf(p), falta=Math.max(0,num(p.total)-num(p.pago)), c=clientes.find(x=>x.id===p.cliente);
@@ -153,7 +182,8 @@ function rResumo(){
    <div class="kpi"><b>${brl(vendMes)}</b><span>vendido neste mês</span></div>
    <div class="kpi"><b>${clientes.length}</b><span>clientes cadastrados</span></div></div>
    <div class="kpis" style="margin-top:12px"><div class="kpi"><b>${brl(deve)}</b><span>devo ao Leandro (falta devolver)</span></div>
-   <div class="kpi ${sobra>=0?'ok':'due'}"><b>${brl(sobra)}</b><span>sobra quando receber tudo e pagar o Leandro</span></div></div>
+   <div class="kpi ${sobra>=0?'ok':'due'}"><b>${brl(sobra)}</b><span>sobra quando receber tudo e pagar o Leandro</span></div>
+   <div class="kpi"><b>${estoque.filter(x=>!x.vendida).length}</b><span>peças de pronta entrega (${brl(estoque.filter(x=>!x.vendida).reduce((s,x)=>s+num(x.preco),0))})</span></div></div>
    <div class="bar"><button class="btn" data-act="newP">Novo pedido</button><button class="btn ghost" data-act="newC">Nova cliente</button></div>
    ${contas.length?`<h2>Contas da loja</h2><div class="list">${contas.map(c=>{const falta=Math.max(0,num(c.valor)-num(c.pago)); if(c.tipo==='gasto') return `<div class="row"><div><h3>${esc(c.descricao)}</h3><p>${esc(c.obs)} · ${esc(fmtDate(c.data))}</p><span class="st caminho">Gasto</span></div><div class="amt">${brl(c.valor)}</div></div>`; return `<div class="row"><div><h3>${esc(c.descricao)}</h3><p>${esc(c.obs)}</p><span class="st ${falta>0?'pendente':'pago'}">${falta>0?'Falta devolver '+brl(falta):'Quitado'}</span></div><div class="amt">${brl(c.valor)}<p>devolvido ${brl(c.pago)}</p></div>${falta>0?`<div class="acts"><button class="btn sm" data-act="pagarConta" data-id="${esc(c.id)}">Registrar devolução</button></div>`:''}</div>`;}).join('')}</div>`:''}
    <h2>Pagamentos em aberto</h2>
@@ -272,6 +302,10 @@ document.addEventListener('click',async e=>{
   if(a==='pagarConta'){ const k=contas.find(x=>x.id===id); if(k){ const falta=Math.max(0,num(k.valor)-num(k.pago));
     open(`<h2>Registrar devolução</h2><p>${esc(k.descricao)} · falta ${brl(falta)}</p><label>Valor devolvido agora<input name="v" inputmode="decimal" required value="${String(falta.toFixed(2)).replace('.',',')}"></label>${foot('')}`,
       async d=>{ await db.doc('contas/'+k.id).update({pago:num(k.pago)+num(d.v),pagamentos:[...(Array.isArray(k.pagamentos)?k.pagamentos:[]),{v:num(d.v),data:today()}]}); }); } return; }
+  const ex=estoque.find(x=>x.id===id);
+  if(a==='newE') estForm();
+  if(a==='editE'&&ex) estForm(ex);
+  if(a==='vender'&&ex) venderForm(ex);
   if(a==='newC') cliForm();
   if(a==='editC'&&c) cliForm(c);
   if(a==='newP') pedForm({},b.dataset.cli||'');
@@ -294,9 +328,10 @@ const MAP = {
   clientes:{table:'clientes',f:{nome:'nome',whats:'whats',cidade:'cidade',end:'endereco',tam:'tamanho',aniv:'aniversario',obs:'obs',criado:'criado_em',origem:'origem'}},
   pedidos:{table:'pedidos',f:{cliente:'cliente_id',itens:'itens',total:'total',pago:'pago',pagamentos:'pagamentos',pagoEm:'pago_em',data:'data',venc:'vencimento',forma:'forma',obs:'obs',origem:'origem',chegou:'chegou_em'}},
   precos:{table:'produtos',f:{price:'preco'}},
+  estoque:{table:'pronta_entrega',f:{peca:'peca',cor:'cor',tam:'tamanho',preco:'preco',vendida:'vendida',cliente:'cliente_id',vendidaEm:'vendida_em',obs:'obs'}},
   contas:{table:'contas',f:{descricao:'descricao',tipo:'tipo',valor:'valor',pago:'pago',pagamentos:'pagamentos',data:'data',obs:'obs'}}
 };
-const DATES=new Set(['pago_em','vencimento','data','criado_em','chegou_em']);
+const DATES=new Set(['pago_em','vencimento','data','criado_em','chegou_em','vendida_em']);
 const toRow=(col,o)=>{const r={},f=MAP[col].f;for(const k in o){if(f[k]){let v=o[k];if(DATES.has(f[k])&&!v)v=null;r[f[k]]=v;}}return r;};
 const fromRow=(col,r)=>{const o={},f=MAP[col].f;for(const k in f){let v=r[f[k]];if(v===null||v===undefined)v=(k==='pagamentos'?[]:'');if(f[k]==='criado_em'&&v)v=String(v).slice(0,10);o[k]=v;}return o;};
 const subs={};
@@ -328,12 +363,13 @@ async function startData(){
   const {data:ok}=await sb.rpc('is_admin');
   if(!ok){ say('Este e-mail não tem acesso ao painel.'); await sb.auth.signOut(); showLogin(); return; }
   document.getElementById('login').hidden=true; document.getElementById('sair').hidden=false; document.getElementById('trocarSenha').hidden=false; document.querySelector('main').hidden=false; document.getElementById('nav').hidden=false;
-  let got=0; const done=()=>{ if(++got>=4) say(''); };
+  let got=0; const done=()=>{ if(++got>=5) say(''); };
   const sub=(col,cb)=>db.collection(col).onSnapshot(s=>{cb(s.docs.map(d=>({id:d.id,...d.data()})));done();render();});
   sub('clientes',r=>clientes=r);
   sub('pedidos',r=>pedidos=r);
   sub('precos',r=>{precos={};r.forEach(x=>precos[x.id]=x.price);});
   sub('contas',r=>contas=r);
+  sub('estoque',r=>estoque=r);
 }
 function showLogin(){ document.getElementById('login').hidden=false; document.getElementById('sair').hidden=true; document.getElementById('trocarSenha').hidden=true; document.querySelector('main').hidden=true; document.getElementById('nav').hidden=true; say(''); }
 document.getElementById('loginForm').addEventListener('submit',async e=>{
