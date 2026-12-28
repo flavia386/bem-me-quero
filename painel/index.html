@@ -180,16 +180,17 @@ function rResumo(){
   const gastos=contas.filter(c=>c.tipo==='gasto').reduce((s,c)=>s+num(c.valor),0);
   const devolvido=contas.filter(c=>(c.tipo||'divida')==='divida').reduce((s,c)=>s+num(c.pago),0);
   const emConta=recebidoTot-gastos-devolvido;
+  const saldo=contas.find(c=>c.tipo==='saldo'); const real=saldo?num(saldo.valor):null; const dif=real===null?0:real-emConta;
   document.getElementById('v-resumo').innerHTML = `<h1>Quem deve, quem pagou</h1>
    <div class="kpis"><div class="kpi due"><b>${brl(aberto)}</b><span>a receber (todos os meses), ${dev.length} ${dev.length===1?'cliente':'clientes'}</span></div>
    <div class="kpi ok"><b>${brl(recebMes)}</b><span>recebido neste mês</span></div>
    <div class="kpi"><b>${brl(vendMes)}</b><span>vendido neste mês</span></div>
    <div class="kpi"><b>${clientes.length}</b><span>clientes cadastrados</span></div></div>
-   <div class="kpis" style="margin-top:12px"><div class="kpi ok"><b>${brl(emConta)}</b><span>deveria ter em conta (recebido ${brl(recebidoTot)} − gastos ${brl(gastos)} − devolvido ao Leandro ${brl(devolvido)})</span></div><div class="kpi"><b>${brl(deve)}</b><span>devo ao Leandro (falta devolver)</span></div>
+   <div class="kpis" style="margin-top:12px"><div class="kpi" style="border:2px solid var(--ink)"><b>${real===null?'—':brl(real)}</b><span>EM CONTA${saldo&&saldo.data?' (atualizado '+esc(fmtDate(saldo.data))+')':''}${real!==null&&Math.abs(dif)>=0.01?`<br><strong style="color:${dif<0?'var(--due)':'var(--ok)'}">${dif<0?'faltam':'sobram'} ${brl(Math.abs(dif))} em relação ao que deveria ter</strong>`:real!==null?'<br><strong style="color:var(--ok)">bate com o que deveria ter ✓</strong>':''}</span><button class="btn sm" data-act="saldo" style="margin-top:8px">Atualizar saldo</button></div><div class="kpi ok"><b>${brl(emConta)}</b><span>deveria ter em conta (recebido ${brl(recebidoTot)} − gastos ${brl(gastos)} − devolvido ao Leandro ${brl(devolvido)})</span></div><div class="kpi"><b>${brl(deve)}</b><span>devo ao Leandro (falta devolver)</span></div>
    <div class="kpi ${sobra>=0?'ok':'due'}"><b>${brl(sobra)}</b><span>sobra quando receber tudo e pagar o Leandro</span></div>
    <div class="kpi"><b>${estoque.filter(x=>!x.vendida).length}</b><span>peças de pronta entrega (${brl(estoque.filter(x=>!x.vendida).reduce((s,x)=>s+num(x.preco),0))})</span></div></div>
    <div class="bar"><button class="btn" data-act="newP">Novo pedido</button><button class="btn ghost" data-act="newC">Nova cliente</button></div>
-   ${contas.length?`<h2>Contas da loja</h2><div class="list">${contas.map(c=>{const falta=Math.max(0,num(c.valor)-num(c.pago)); if(c.tipo==='gasto') return `<div class="row"><div><h3>${esc(c.descricao)}</h3><p>${esc(c.obs)} · ${esc(fmtDate(c.data))}</p><span class="st caminho">Gasto</span></div><div class="amt">${brl(c.valor)}</div></div>`; return `<div class="row"><div><h3>${esc(c.descricao)}</h3><p>${esc(c.obs)}</p><span class="st ${falta>0?'pendente':'pago'}">${falta>0?'Falta devolver '+brl(falta):'Quitado'}</span></div><div class="amt">${brl(c.valor)}<p>devolvido ${brl(c.pago)}</p></div>${falta>0?`<div class="acts"><button class="btn sm" data-act="pagarConta" data-id="${esc(c.id)}">Registrar devolução</button></div>`:''}</div>`;}).join('')}</div>`:''}
+   ${contas.filter(c=>c.tipo!=='saldo').length?`<h2>Contas da loja</h2><div class="list">${contas.filter(c=>c.tipo!=='saldo').map(c=>{const falta=Math.max(0,num(c.valor)-num(c.pago)); if(c.tipo==='gasto') return `<div class="row"><div><h3>${esc(c.descricao)}</h3><p>${esc(c.obs)} · ${esc(fmtDate(c.data))}</p><span class="st caminho">Gasto</span></div><div class="amt">${brl(c.valor)}</div></div>`; return `<div class="row"><div><h3>${esc(c.descricao)}</h3><p>${esc(c.obs)}</p><span class="st ${falta>0?'pendente':'pago'}">${falta>0?'Falta devolver '+brl(falta):'Quitado'}</span></div><div class="amt">${brl(c.valor)}<p>devolvido ${brl(c.pago)}</p></div>${falta>0?`<div class="acts"><button class="btn sm" data-act="pagarConta" data-id="${esc(c.id)}">Registrar devolução</button></div>`:''}</div>`;}).join('')}</div>`:''}
    <h2>Pagamentos em aberto</h2>
    <div class="list">${dev.length?dev.map(({c,s})=>`<div class="row"><div><h3>${esc(c.nome)}</h3><p>${esc(c.whats||'sem WhatsApp')}</p></div><div class="amt" style="color:var(--due)">${brl(s)}</div><div class="acts"><button class="btn sm ghost" data-act="verCli" data-id="${esc(c.id)}">Ver pedidos</button></div></div>`).join(''):'<div class="empty">Ninguém devendo. 🌸</div>'}</div>`;
 }
@@ -303,6 +304,9 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act],[data-pf]'); if(!b||!db) return;
   if(b.dataset.pf){pf=b.dataset.pf;rPedidos();return;}
   const id=b.dataset.id, a=b.dataset.act, p=pedidos.find(x=>x.id===id), c=clientes.find(x=>x.id===id);
+  if(a==='saldo'){ const k=contas.find(x=>x.tipo==='saldo');
+    open(`<h2>Quanto tem em conta agora?</h2><label>Saldo da conta da loja<input name="v" inputmode="decimal" required value="${k?String(num(k.valor).toFixed(2)).replace('.',','):''}" placeholder="0,00"></label>${foot('')}`,
+      async d=>{ await db.doc('contas/saldo-em-conta').set({descricao:'Saldo em conta',tipo:'saldo',valor:num(d.v),pago:0,pagamentos:[],data:today(),obs:''}); }); return; }
   if(a==='pagarConta'){ const k=contas.find(x=>x.id===id); if(k){ const falta=Math.max(0,num(k.valor)-num(k.pago));
     open(`<h2>Registrar devolução</h2><p>${esc(k.descricao)} · falta ${brl(falta)}</p><label>Valor devolvido agora<input name="v" inputmode="decimal" required value="${String(falta.toFixed(2)).replace('.',',')}"></label>${foot('')}`,
       async d=>{ await db.doc('contas/'+k.id).update({pago:num(k.pago)+num(d.v),pagamentos:[...(Array.isArray(k.pagamentos)?k.pagamentos:[]),{v:num(d.v),data:today()}]}); }); } return; }
