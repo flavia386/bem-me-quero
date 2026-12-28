@@ -30,6 +30,8 @@ M = 12 * mm
 WHATS = '(47) 99693-1378'
 SITE = 'flavia386.github.io/bem-me-quero'
 LOGO = os.path.join(ROOT, 'lotus-brown.png')
+# Acréscimo por peça no catálogo impresso (comissão da amiga que deixa o catálogo), pedido da Flavia em 28/12/2026
+ACRESCIMO = float(os.environ.get('BMQ_ACRESCIMO', '10'))
 
 def brl(v):
     return 'R$ ' + f'{v:,.2f}'.replace(',', 'X').replace('.', ',').replace('X', '.')
@@ -106,7 +108,7 @@ def pagina_grade(c, titulo, sub, itens, cod, n, verao):
             c.setFillColor(SUN); c.circle(x + cw - 5 * mm, y + ph - 4.5 * mm, 2.6 * mm, stroke=0, fill=1)
             c.setFillColor(white); c.setFont('SansB', 5.5); c.drawCentredString(x + cw - 5 * mm, y + ph - 5.4 * mm, '☀')
         hh = para(c, nome, x, y - 1.6 * mm, cw, NOME)
-        c.setFillColor(INK); c.setFont('SansB', 9.5); c.drawString(x, y - 1.6 * mm - hh - 4 * mm, brl(preco))
+        c.setFillColor(INK); c.setFont('SansB', 9.5); c.drawString(x, y - 1.6 * mm - hh - 4 * mm, brl(preco + ACRESCIMO))
         cod += 1
     rodape(c, n); c.showPage(); return cod
 
@@ -125,7 +127,7 @@ def pagina_modelos(c, titulo, sub, itens, cod, n):
         selo(c, x + 2 * mm, y + rh - 7 * mm, cod)
         tx = x + pw + 4 * mm; tw = cw - pw - 7 * mm; yy = y + rh - 4 * mm
         yy -= para(c, nome, tx, yy, tw, ParagraphStyle('t', fontName='Serif', fontSize=12.5, leading=14.5, textColor=INK))
-        c.setFillColor(INK); c.setFont('SansB', 11); c.drawString(tx, yy - 5.5 * mm, brl(preco))
+        c.setFillColor(INK); c.setFont('SansB', 11); c.drawString(tx, yy - 5.5 * mm, brl(preco + ACRESCIMO))
         yy -= 9 * mm
         rot = 'Estampa' if cores == ['Estampa única'] else f'{len(cores)} cores' if len(cores) > 1 else 'Cor'
         c.setFillColor(MUT); c.setFont('SansM', 6.8); c.drawString(tx, yy - 2.5 * mm, rot.upper()); yy -= 4 * mm
