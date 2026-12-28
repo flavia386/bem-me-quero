@@ -176,12 +176,16 @@ function rResumo(){
   const dev=clientes.map(c=>({c,s:saldoCli(c.id)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
   const deve=contas.filter(c=>(c.tipo||'divida')==='divida').reduce((s,c)=>s+Math.max(0,num(c.valor)-num(c.pago)),0);
   const sobra=aberto-deve;
+  const recebidoTot=pedidos.reduce((s,p)=>s+num(p.pago),0);
+  const gastos=contas.filter(c=>c.tipo==='gasto').reduce((s,c)=>s+num(c.valor),0);
+  const devolvido=contas.filter(c=>(c.tipo||'divida')==='divida').reduce((s,c)=>s+num(c.pago),0);
+  const emConta=recebidoTot-gastos-devolvido;
   document.getElementById('v-resumo').innerHTML = `<h1>Quem deve, quem pagou</h1>
    <div class="kpis"><div class="kpi due"><b>${brl(aberto)}</b><span>a receber (todos os meses), ${dev.length} ${dev.length===1?'cliente':'clientes'}</span></div>
    <div class="kpi ok"><b>${brl(recebMes)}</b><span>recebido neste mês</span></div>
    <div class="kpi"><b>${brl(vendMes)}</b><span>vendido neste mês</span></div>
    <div class="kpi"><b>${clientes.length}</b><span>clientes cadastrados</span></div></div>
-   <div class="kpis" style="margin-top:12px"><div class="kpi"><b>${brl(deve)}</b><span>devo ao Leandro (falta devolver)</span></div>
+   <div class="kpis" style="margin-top:12px"><div class="kpi ok"><b>${brl(emConta)}</b><span>deveria ter em conta (recebido ${brl(recebidoTot)} − gastos ${brl(gastos)} − devolvido ao Leandro ${brl(devolvido)})</span></div><div class="kpi"><b>${brl(deve)}</b><span>devo ao Leandro (falta devolver)</span></div>
    <div class="kpi ${sobra>=0?'ok':'due'}"><b>${brl(sobra)}</b><span>sobra quando receber tudo e pagar o Leandro</span></div>
    <div class="kpi"><b>${estoque.filter(x=>!x.vendida).length}</b><span>peças de pronta entrega (${brl(estoque.filter(x=>!x.vendida).reduce((s,x)=>s+num(x.preco),0))})</span></div></div>
    <div class="bar"><button class="btn" data-act="newP">Novo pedido</button><button class="btn ghost" data-act="newC">Nova cliente</button></div>
