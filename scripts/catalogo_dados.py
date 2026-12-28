@@ -144,15 +144,79 @@ INFANTIL = [
     ("tshirt-infantil-fe-que-nos-une-aplicacao", "Fé Que Nos Une", 44.90),
 ]
 
+REGATAS_CORES = [
+    ("regata-slim-branca", "Regata Slim · Branca", 54.99),
+    ("regata-slim-preta", "Regata Slim · Preta", 54.99),
+    ("regata-slim-off-white", "Regata Slim · Off White", 54.99),
+    ("regata-slim-soft-peach", "Regata Slim · Soft Peach", 54.99),
+    ("regata-slim-rose-diamond", "Regata Slim · Rosé Diamond", 54.99),
+    ("regata-slim-stone-green", "Regata Slim · Stone Green", 54.99),
+    ("regata-slim-verde-oriente", "Regata Slim · Verde Oriente", 54.99),
+    ("regata-slim-laranja-siena", "Regata Slim · Laranja Siena", 54.99),
+    ("regata-nadadora-canelada-roxo-cyberpunk", "Nadadora Canelada · Roxo Cyberpunk", 49.90),
+    ("regata-nadadora-canelada-bege-ethereal", "Nadadora Canelada · Bege Ethereal", 49.90),
+    ("regata-nadadora-canelada-amarelo-castanha", "Nadadora Canelada · Amarelo Castanha", 49.90),
+    ("regata-embutida-soho-laranja-candy", "Embutida Soho · Laranja Candy", 59.90),
+]
+
+FE_NOSSA_SENHORA = [
+    ("tshirt-filha-de-maria-nossa-senhora-me-de-a-mao", "Filha de Maria, Nossa Senhora Me Dê a Mão", 49.90),
+    ("tshirt-nossa-senhora-com-renda", "Nossa Senhora com Renda", 49.90),
+    ("tshirt-nossa-senhora-aparecida-o-ceu-comeca", "Nossa Senhora Aparecida", 49.90),
+    ("tshirt-nossa-senhora-aparecida-flores-brancas", "Aparecida Flores Brancas", 49.90),
+    ("tshirt-nossa-senhora-aparecida-aplicacao", "Nossa Senhora Aparecida (aplicação)", 49.90),
+    ("tshirt-nossa-senhora-das-gracas", "Nossa Senhora das Graças", 49.90),
+    ("tshirt-nossa-senhora-rosa", "Nossa Senhora Rosa", 49.90),
+    ("tshirt-nossa-senhora-ramo-de-flores", "Nossa Senhora Ramo de Flores", 49.90),
+    ("tshirt-nossa-senhora-de-guadalupe", "Nossa Senhora de Guadalupe", 49.90),
+    ("tshirt-o-meu-imaculado-coracao-triunfara", "O Meu Imaculado Coração Triunfará", 49.90),
+    ("tshirt-santa-rita-de-cassia", "Santa Rita de Cássia", 49.90),
+    ("tshirt-gola-alta-nossa-senhora-aplicacao", "Gola Alta Nossa Senhora (aplicação)", 59.90),
+]
+
+FE_MENSAGENS = [
+    ("tshirt-terco", "Terço", 49.90),
+    ("tshirt-chapeu-terco", "Chapéu Terço", 49.90),
+    ("tshirt-mae-nossa-senhora935787", "Mãe Nossa Senhora", 49.90),
+    ("tshirt-virgem-maria-aplicacao787713", "Virgem Maria (aplicação)", 49.90),
+    ("tshirt-maria-cuida-de-mim-aplicacao913082", "Maria Cuida de Mim (aplicação)", 49.90),
+    ("tshirt-sagrada-familia-aplicacao", "Sagrada Família (aplicação)", 49.90),
+    ("tshirt-sao-miguel-arcanjo", "São Miguel Arcanjo", 49.90),
+    ("tshirt-aparicoes-de-nossa-senhora", "Aparições de Nossa Senhora", 49.90),
+    ("tshirt-laco-jesus-e-o-caminho286380", "Laço Jesus é o Caminho", 49.90),
+    ("tshirt-flores-cristo-vive-em-mim", "Flores Cristo Vive em Mim", 49.90),
+    ("tshirt-deus-cuida-de-mim864152", "Deus Cuida de Mim", 49.90),
+    ("tshirt-que-a-fe-seja-infinita", "Que a Fé Seja Infinita (aplicação)", 49.90),
+]
+
+MASCULINO_FE = [
+    ("camiseta-gracas-e-louvores-se-deem", "Graças e Louvores Se Deem", 59.90),
+    ("camiseta-eu-e-minha-casa-serviremos-ao-senhor", "Eu e Minha Casa Serviremos ao Senhor", 59.90),
+    ("camiseta-medalha-a-cruz-sagrada-aplicacao292611", "Medalha da Cruz Sagrada (aplicação)", 64.90),
+    ("camiseta-chapeu-terco", "Chapéu Terço", 59.90),
+    ("camiseta-cristo-vive", "Cristo Vive", 59.90),
+    ("camiseta-jesus-sacerdote", "Jesus Sacerdote", 59.90),
+    ("camiseta-cavaleiro-aos-pes-da-cruz", "Cavaleiro aos Pés da Cruz", 59.90),
+    ("camiseta-fe-que-nos-une-aplicacao", "Fé Que Nos Une (aplicação)", 64.90),
+    ("camiseta-over-o-cordeiro-venceu", "Over O Cordeiro Venceu", 79.90),
+    ("camiseta-over-naquela-cruz-me-salvou", "Over Naquela Cruz Me Salvou", 79.90),
+    ("camiseta-over-aparecida-cheia-de-graca", "Over Aparecida Cheia de Graça", 84.90),
+    ("camiseta-over-seja-o-que-deus-quiser", "Over Seja o Que Deus Quiser", 84.90),
+]
+
 SECOES = [
     ("Verão", "Croppeds", "grade", CROPPEDS[:12]),
     ("Verão", "Croppeds", "grade", CROPPEDS[12:]),
     ("Verão", "T-shirts", "grade", TSHIRTS[:12]),
     ("Verão", "T-shirts", "grade", TSHIRTS[12:]),
+    ("Regatas", "Cores do verão", "grade", REGATAS_CORES),
     ("Regatas", "Modelos e cores", "modelo", REGATAS),
+    ("Fé", "Nossa Senhora e santos", "grade", FE_NOSSA_SENHORA),
+    ("Fé", "Terço, Maria e Jesus", "grade", FE_MENSAGENS),
     ("Vestidos & básicos", "Modelos e cores", "modelo", VESTIDOS),
     ("Bordadas", "T-shirts com bordado", "grade", BORDADAS),
     ("Masculino", "Camisetas", "grade", MASCULINO),
+    ("Masculino", "Fé", "grade", MASCULINO_FE),
     ("Infantil", "T-shirts · tamanhos 2 a 16", "grade", INFANTIL),
 ]
 
